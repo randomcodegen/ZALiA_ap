@@ -10,7 +10,13 @@
     var _script = apclient_poll();
     var _poll_ms = current_time - _poll_start;
     if (_poll_ms > 16) ap_connection_trace("slow DLL poll=" + string(_poll_ms) + "ms");
-    if (_script != "{}" && _script != "")
+    // JSON events already have their original payload in the DLL. Reading it
+    // directly avoids the generated GML script's character escaping entirely.
+    var _event = apclient_json_source();
+    if (_event == "ap_slot_connected") ap_slot_connected(apclient_json_dump(0));
+    else if (_event == "ap_print_json") ap_print_json(apclient_json_dump(0));
+    else if (_event == "ap_bounced") ap_bounced(apclient_json_dump(0));
+    else if (_script != "{}" && _script != "")
     {
         var _batch_start = current_time;
         var _callback_ms = 0;
@@ -99,6 +105,8 @@
                         var _val = string_copy(_block, _val_start, string_length(_block) - _val_start + 1);
                         if (string_char_at(_val, 1) == "'" && string_char_at(_val, string_length(_val)) == "'")
                             _val = string_copy(_val, 2, string_length(_val) - 2);
+                        _val = string_replace_all(_val, "'+"+chr(34)+"'"+chr(34)+"+'", "'");
+                        _val = string_replace_all(_val, chr(92)+chr(35), chr(35));
                         if (_arr == "arg_ids") global.arg_ids[_idx] = real(_val);
                         else if (_arr == "arg_names") global.arg_names[_idx] = _val;
                         else if (_arr == "arg_items") global.arg_items[_idx] = real(_val);
@@ -117,10 +125,10 @@
             {
                 var _func = string_copy(_block, 1, _paren - 1);
                 var _a = string_copy(_block, _paren + 1, string_length(_block) - _paren - 1);
-                if (_a == "j") _a = _j_val;
 
                 while (string_length(_func) > 0 && string_char_at(_func, string_length(_func)) == "#")
                     _func = string_delete(_func, string_length(_func), 1);
+                if (_a == "j") _a = _j_val;
 
                 var _callback_start = current_time;
                 _event_count++;

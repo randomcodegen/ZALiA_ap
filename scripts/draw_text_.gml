@@ -55,16 +55,9 @@ for(_i=1; _i<=_LEN; _i++)
         _yscale = g.dg_YxY_[#_i-1,$2];
     }
     
-    
-    if (_char!=" ")
+    // unsupported chars rendered as " "
+    if (_char!=" " && _sub_image>=0)
     {
-        if (_char=="" 
-        || !_sub_image )
-        {
-            _text_sprite = spr_Text_WrongChar;
-            _sub_image = 0;
-        }
-        
         _x = _XL + _x_off;
         if(!_xscale) _x += _char_w;
         

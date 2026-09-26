@@ -8,7 +8,7 @@
     ap_connection_trace("slot JSON decode end");
     if (_dm == -1)
     {
-        show_debug_message("AP: Failed to parse slot_data (outer JSON too large for GMS 1.4 json_decode)");
+        show_debug_message("AP: Failed to parse slot_data JSON");
         global.ap_slot_data = ds_map_create();
         global.ap_created_manifest_error = true;
         global.AP_last_error = "Could not parse slot data received from the server.";

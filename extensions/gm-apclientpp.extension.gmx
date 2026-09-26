@@ -155,6 +155,26 @@
           </args>
         </function>
         <function>
+          <name>apclient_json_source</name>
+          <externalName>apclient_json_source</externalName>
+          <kind>12</kind>
+          <help></help>
+          <returnType>1</returnType>
+          <argCount>-1</argCount>
+          <args/>
+        </function>
+        <function>
+          <name>apclient_json_dump</name>
+          <externalName>apclient_json_dump</externalName>
+          <kind>12</kind>
+          <help></help>
+          <returnType>1</returnType>
+          <argCount>1</argCount>
+          <args>
+            <arg>2</arg>
+          </args>
+        </function>
+        <function>
           <name>apclient_get_location_id</name>
           <externalName>apclient_get_location_id</externalName>
           <kind>12</kind>

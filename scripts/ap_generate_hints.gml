@@ -169,6 +169,7 @@
         }
 
         // Keep the full, un-truncated hint for later
+        _dialogue = string_replace_all(_dialogue, "#", " ");
         var _full = _dialogue;
         // Word-wrap to the dialogue box
         _dialogue = ap_wrap_dialogue(_dialogue);

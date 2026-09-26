@@ -82,6 +82,7 @@ for (_i = 0; _i < _FOUND_COUNT; _i++)
         _dlg = val(g.dm_RandoHintsRecorder[?STR_Hint+_num_+STR_Text+"01"], "")
              + string_letters(_item)
              + val(g.dm_RandoHintsRecorder[?STR_Hint+_num_+STR_Text+"02"], "");
+    _dlg = string_replace_all(_dlg, "#", " ");
 
     _itm = string_letters(_item);
     _bc = p.C_WHT1;

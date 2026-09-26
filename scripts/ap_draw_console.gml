@@ -17,7 +17,7 @@
     if (global.AP_connected) _status = "ONLINE";
     draw_text_(_xl + 4, _yt + 4, "AP CONSOLE - " + _status, _font, -1, c_white);
 
-    var _input = keyboard_string;
+    var _input = string_replace_all(keyboard_string, "#", " ");
     while (string_length(_input) > 0 && string_char_at(_input, 1) == " ")
         _input = string_delete(_input, 1, 1);
     var _space = string_pos(" ", _input);
@@ -31,7 +31,7 @@
 
     var _help = "TAB COMPLETE  ENTER SEND  F1 CLOSE";
     if (global.ap_console_suggestion != "")
-        _help = "TAB: " + global.ap_console_suggestion;
+        _help = "TAB: " + string_replace_all(global.ap_console_suggestion, "#", " ");
     if (string_length(_help) > _cols)
         _help = string_copy(_help, string_length(_help) - _cols + 1, _cols);
     draw_text_(_xl + 4, _inputY + _lineH, _help, _font, -1, c_white);
