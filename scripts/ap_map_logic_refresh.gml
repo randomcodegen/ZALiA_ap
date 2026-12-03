@@ -2,6 +2,7 @@
 // Recompute only after an inventory batch or slot change.
 if (!global.ap_map_logic_dirty || !global.AP_connected) exit;
 global.ap_map_logic_ready = false;
+global.ap_marker_logic_ready = false;
 ds_map_clear(global.ap_in_logic_ids);
 if (!global.ap_logic_inventory_ready) exit;
 global.ap_map_logic_dirty = false;
@@ -20,7 +21,7 @@ if (global.ap_map_logic == -1)
         show_debug_message("AP: Map logic JSON decode failed, chars=" + string(string_length(_json)));
         exit;
     }
-    if (!ap_map_logic_validate(_data))
+    if ((_data[?"version"] == 2 && !ap_map_logic_unpack(_data)) || !ap_map_logic_validate(_data))
     {
         ds_map_destroy(_data);
         show_debug_message("AP: Invalid map logic data; displaying unknown count");
@@ -82,8 +83,10 @@ for (var _i = 0; _i < ds_list_size(_locations); _i++)
     if (_regions[|_loc[|1]] && _values[|_loc[|2]])
         global.ap_in_logic_ids[?_loc[|0]] = true;
 }
+ap_map_marker_refresh(_data,_regions,_values);
 ds_list_destroy(_regions);
 ds_list_destroy(_values);
 global.ap_map_logic_ready = true;
+ap_refresh_overworld_marks();
 show_debug_message("AP: Map logic ready, reachable=" + string(ds_map_size(global.ap_in_logic_ids))
     + " received=" + string(ds_map_size(global.ap_logic_received)));

@@ -459,7 +459,9 @@ LocCatID_Town01 = '_Town'+'01'; // Towns
 LocCatID_Kaku01 = '_Kaku'+'01'; // Individual Kakusu (Gold Slime) kills
 
 // set dm_LOCATIONS data
+if (global.AP_connected) ap_connection_trace("native location catalog begin");
 Rando_init_location_data();
+if (global.AP_connected) ap_connection_trace("native location catalog end");
 
 
 
@@ -941,7 +943,8 @@ if (DungeonLocations_WILL_RANDOMIZE)
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //============================================================================
-if (DungeonBoss_WILL_RANDOMIZE)
+if (DungeonBoss_WILL_RANDOMIZE
+&& !(global.AP_connected && global.ap_room_shuffle_enabled))
 {
     if (DEBUG){
     repeat(1){sdm(""); dm_debug_data[?STR_Data+'01'+hex_str(++debug_data_count)]="";}
@@ -1370,7 +1373,7 @@ if (SpellCosts_WILL_RANDOMIZE)
 
 
 // ======================================================================================
-if (SpellLocations_WILL_RANDOMIZE)  // Randomize spell locations
+if (SpellLocations_WILL_RANDOMIZE && !global.AP_connected)  // Server owns AP spell rewards
 {
     random_set_seed(Rando_SEED);
     
@@ -1532,7 +1535,14 @@ for(_i=ds_list_size(dl_SPELLS)-1; _i>=0; _i--)
 // ======================================================================================
 // *** Randomizing key locations alone wouldn't make much sense 
 // since most keys would need to be placed in their own dungeon.
-if (ItemLocations_WILL_RANDOMIZE)
+if (global.AP_connected)
+{
+    global.RandoHints_enabled = ItemLocations_NPC_GIVE_HINTS || ItemLocations_ZELDA_HINT;
+    ap_connection_trace("physical AP spawn setup begin");
+    ap_prepare_location_spawns();
+    ap_connection_trace("physical AP spawn setup end");
+}
+else if (ItemLocations_WILL_RANDOMIZE)
 {
     global.RandoHints_enabled = ItemLocations_NPC_GIVE_HINTS || ItemLocations_ZELDA_HINT;
     save_game_pref();
@@ -1568,9 +1578,11 @@ if (ItemLocations_WILL_RANDOMIZE)
 
 
 // AP Start --- AP Export Hotkey
-dev_ap_export_data();
+if (!global.AP_connected) dev_ap_export_data();
 // AP: Fill any missing entries in the location
+if (global.AP_connected) ap_connection_trace("physical AP location map begin");
 ap_build_complete_map();
+if (global.AP_connected) ap_connection_trace("physical AP location map end");
 
 // AP: Verify this build's location table still
 if (variable_global_exists("AP_connected") && global.AP_connected)
@@ -1578,7 +1590,9 @@ if (variable_global_exists("AP_connected") && global.AP_connected)
     global.ap_location_data_stale = false;
     if (global.ap_slotdata_location_checksum != "")
     {
+        ap_connection_trace("native location checksum begin");
         var _local_checksum = ap_compute_location_checksum();
+        ap_connection_trace("native location checksum end");
         if (_local_checksum != global.ap_slotdata_location_checksum)
         {
             global.ap_location_data_stale = true;

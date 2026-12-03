@@ -1,7 +1,7 @@
 /// g_Step()
 
 // Keep AP polling and console responsive while game controls are paused
-if (variable_global_exists("ap_console_open") && global.ap_console_open) exit;
+if (ap_console_blocks_input()) exit;
 
 
 // An Extension so that Windows Sleep Margin in 
@@ -66,10 +66,14 @@ Audio_update();
 // C132  - Input
 with(Input) Input_update2(); // determine inputs for this frame
 
+// options must keep updating during the separate overworld pause
+var _menuActive = update_QuitAppMenu() || update_OptionsMenu();
 
 if (room_type=="C" 
 &&  overworld_paused )
 {
+    if (_menuActive) exit;
+
     if ((Input.GP_Other5_held && Input.GP_Other6_held && Input.GP_Other1_held)  // Other5: LT, Other6: RT, Other1: Xbox B
     ||  (keyboard_check(vk_control) && keyboard_check(vk_backspace)) )
     {
@@ -103,8 +107,7 @@ if (room_type=="C"
 
 // --------------------------------------------------------------------
 // --------------------------------------------------------------------
-if(!update_QuitAppMenu() 
-&& !update_OptionsMenu() )
+if(!_menuActive)
 {
     if(!update_change_room()) // if not changing rm
     {

@@ -108,6 +108,8 @@ if (_ROOM_A)
 {   // reen: Room-Entry Exit-Name
          if (coming_from==coming_from_FILE) f.reen = f.reen_new_run;
     else if (coming_from==coming_from_CONT) f.reen = get_continue_reen();
+    // continue's destination is read twice before this room starts
+    ap_return_to_zelda = false;
 }
 
 
@@ -138,6 +140,7 @@ else if (_ROOM_B1)
 
 
 _scene_used = rm_name;
+if (val(f.dm_rando[?"_APRoomActive"])) global.SceneRando_enabled = false;
 if (global.SceneRando_enabled)
 {
     _SceneRando_scene = val(f.dm_rando[?dk_SceneRando+STR_Scene+STR_Randomized+rm_name], _scene_used);
@@ -620,6 +623,7 @@ if (_C1 || _C2 || _C3 || _C4)
         // In OG, going to diff area resets global.OVERWORLD to default
         ds_grid_copy(dg_tsrc,  dg_tsrc_def);
         ds_grid_copy(dg_solid, dg_solid_def);
+        ap_overworld_refresh();
         if (f.items&ITM_BOOT) Overworld_tile_change_2a(TileChangeEvent_TYPE_BOOT1);
         
         
@@ -640,6 +644,8 @@ if (_C1 || _C2 || _C3 || _C4)
         }
         
         
+        if (!global.ap_overworld_enabled || global.ap_overworld_data[?"version"] != 2)
+        {
         for(_i=1; _i<=$100; _i++)
         {
             _owrc = val(dm[?STR_OWRC+STR_River_Devil+hex_str(_i)]);
@@ -695,6 +701,7 @@ if (_C1 || _C2 || _C3 || _C4)
         
         
         
+        }
         if (g.anarkhyaOverworld_MAIN)
         {
             ds_grid_copy(dg_anarkhya_tsrc, dg_anarkhya_tsrc_def);
@@ -772,7 +779,8 @@ if (_ROOM_C)
 if (_ROOM_A 
 ||  _ROOM_C )
 {
-    if(!val(global.dm_save_file_settings[?STR_Randomize+STR_Item+STR_Locations]))
+    if ((!global.ap_overworld_enabled || global.ap_overworld_data[?"version"] != 2)
+    && !val(global.dm_save_file_settings[?STR_Randomize+STR_Item+STR_Locations]))
     {
         with(global.OVERWORLD)
         {

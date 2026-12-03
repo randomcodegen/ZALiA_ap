@@ -6,6 +6,14 @@ var _i,_j, _val;
 var                        _arg=0;
 var _SCENE_NAME = argument[_arg++];
 
+// keep Maze Island's extra scenes, unused dungeon and test rooms out of the pool.
+// Main-game Maze Island scenes are 00-0A, their existing traversal filters still apply.
+if (string_copy(_SCENE_NAME,1,AreaID_LEN)==Area_MazIs
+&&  str_hex(string_copy(_SCENE_NAME,AreaID_LEN+1,2))>$0A)
+{
+    exit;
+}
+
 
 var _CAN_HAVE_ITEM        = true;
 var _CAN_HAVE_CONT_PIECE  = true;

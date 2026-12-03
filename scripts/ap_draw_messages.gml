@@ -90,8 +90,8 @@ for (_i = 0; _i < ds_list_size(global.ap_message_buffer)
     }
     if (_timer < 0)
     {
-        global.ap_message_timers[|_i] = 180;
-        for (_j = _before; _j < _keep; _j++) _dl_timers[|_j] = 180;
+        global.ap_message_timers[|_i] = 3500;
+        for (_j = _before; _j < _keep; _j++) _dl_timers[|_j] = 3500;
     }
 }
 
@@ -105,7 +105,7 @@ for (_i = 0; _i < _visible_count; _i++)
     var _timer = _dl_timers[|_i];
 
     var _alpha;
-    if (_timer < 60) _alpha = _timer / 60;
+    if (_timer < 500) _alpha = _timer / 500;
     else             _alpha = 1;
 
     var _slot  = (_visible_count - 1) - _i;
@@ -120,7 +120,7 @@ for (_i = 0; _i < _visible_count; _i++)
         c_black,
         _alpha * 0.65);
 
-    // Text fades by darkening toward black
+    // Fade text and background together
     var _colors = _dl_colors[|_i];
     var _start = 1;
     while (_start <= string_length(_text))
@@ -130,7 +130,7 @@ for (_i = 0; _i < _visible_count; _i++)
         while (_end <= string_length(_text) && string_copy(_colors, (_end - 1) * 8 + 1, 8) == _code)
             _end++;
         draw_text_(_XL + (_start - 1) * _CHAR_W, _y, string_copy(_text, _start, _end - _start),
-            _FONT_SPR, -1, merge_colour(c_black, real(_code), _alpha));
+            _FONT_SPR, -1, real(_code), _alpha);
         _start = _end;
     }
 }

@@ -1,4 +1,5 @@
 /// Dev_RmWarper_Draw()
+if (ap_console_blocks_input()) exit;
 
 
 if (isVal(state, STATE_IDLE,STATE_GOTO)) exit; // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

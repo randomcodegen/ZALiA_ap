@@ -16,6 +16,7 @@ with(instance_create(0,0,Exit))
     
     goToExitName = val(g.dm_rm[?   exitName+STR_goto_reen], REEN_DEFAULT);
     goToExitName = val(f.dm_rando[?exitName+STR_goto_reen], goToExitName);
+    goToExitName = ap_room_shuffle_exit(exitName, goToExitName);
     
     goToRoom     = get_exit_rm_name(goToExitName);
     goToExitNum  = str_hex(strR(goToExitName, string_length(goToExitName)-1));
@@ -112,8 +113,20 @@ with(instance_create(0,0,Exit))
     
     
     doorway_spr = 0;
+
+    var _closedTunnel = val(f.dm_rando[?"_APDisableTownTunnels"])
+        && (!is_undefined(g.dm_rm[?exitName+dk_FastTravel+STR_Exit+STR_Datakey])
+        || isVal(get_exit_rm_name(exitName), Area_TownA+"B2", Area_TownA+"B6",
+            Area_TownA+"BA", Area_TownA+"BE", Area_TownA+"C2", Area_TownA+"C6"));
+    // apply after native opening flags, including doors opened on earlier visits
+    if (_closedTunnel)
+    {
+        open = false;
+        if ((exit_type&g.EXIT_TYPE_DOOR)==g.EXIT_TYPE_DOOR)
+            doorway_spr = spr_Doorway01_Closed01;
+    }
     
-    if ((exit_type&g.EXIT_TYPE_DOOR)==g.EXIT_TYPE_DOOR 
+    else if ((exit_type&g.EXIT_TYPE_DOOR)==g.EXIT_TYPE_DOOR
     &&  open 
     &&  g.town_name==STR_Bulblin 
     && !global.pc.Disguise_enabled )
@@ -134,6 +147,7 @@ with(instance_create(0,0,Exit))
     
     GO_init_palidx(val(g.dm_rm[?exitName+STR_Palette+STR_Idx], palidx));
     
+    if (val(f.dm_rando[?"_APRoomDisabled" + exitName])) open = false;
     return id;
 }
 

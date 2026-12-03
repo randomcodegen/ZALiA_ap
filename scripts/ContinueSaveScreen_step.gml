@@ -1,4 +1,5 @@
 /// ContinueSaveScreen_step()
+if (ap_console_blocks_input()) exit;
 
 
 if (timer) timer--;
@@ -80,11 +81,14 @@ switch(state)
     case state_SELECTED:{
         switch(Options_idx)
         {   // -----------------------------------------------------
+            case Option_HOME:
             case Option_CONT:{
             if (timer) break;
             
             if (counter>=NEXT_LIFE_SCREEN_CUE)
             {
+                g.ap_return_to_zelda = Options_idx==Option_HOME;
+                if (g.ap_return_to_zelda) g.overworld_paused = false;
                 audio_group_stop_all(audiogroup_mus);
                 room_goto_(rmB_NextLife);
                 exit; // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

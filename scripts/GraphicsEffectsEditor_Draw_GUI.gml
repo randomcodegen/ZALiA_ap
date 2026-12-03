@@ -1,4 +1,5 @@
 /// GraphicsEffectsEditor_Draw_GUI()
+if (ap_console_blocks_input()) exit;
 
 
 if (state==state_CLOSED)

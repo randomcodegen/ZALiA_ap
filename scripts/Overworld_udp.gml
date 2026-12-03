@@ -8,6 +8,13 @@ var _spr, _pi;
 var _item_id, _datakey1, _owrc_;
 var _C1 = g.room_type=="C" && !exit_owrc;
 if (_C1 && global.AP_connected) ap_map_logic_refresh();
+if (global.AP_connected && global.ap_overworld_marks_dirty)
+{
+    var _marksVisible = _C1;
+    if (g.room_type == "A")
+        _marksVisible = global.PAUSE_MENU.canDrawSections > global.PAUSE_MENU.ANIM_FRAMES_DEF;
+    if (_marksVisible) ap_refresh_overworld_marks();
+}
 
 
 if (false)
@@ -313,6 +320,25 @@ HiddenExitIndicator_yscale   = 1;
 if (_C1  // _C1:  g.room_type=="C" && !exit_grid_xy
 &&  g.HiddenExitIndicator_enabled )
 {
+    // passage arrows stay steady while secret sparkles keep their vanilla animation
+    if (ds_grid_height(HiddenExitIndicator_dg) > 5)
+    {
+        for (_i = ds_grid_width(HiddenExitIndicator_dg)-1; _i >= 0; _i--)
+        {
+            if (!HiddenExitIndicator_dg[#_i,5]) continue;
+            _clm = HiddenExitIndicator_dg[#_i,0];
+            _row = HiddenExitIndicator_dg[#_i,1];
+            _x = ow_pc_xy(0) + ((_clm<<4)-pc_ow_x) + draw_move_offset_x;
+            _y = ow_pc_xy(1) + ((_row<<4)-pc_ow_y) + draw_move_offset_y;
+            if (rectInView(_x,_y,T_SIZE,T_SIZE))
+            {
+                HiddenExitIndicator_can_draw = true;
+                HiddenExitIndicator_dg[#_i,2] = true;
+                HiddenExitIndicator_dg[#_i,3] = _x + 12;
+                HiddenExitIndicator_dg[#_i,4] = _y + 12;
+            }
+        }
+    }
         HiddenExitIndicator_counter = (HiddenExitIndicator_counter+1)&$FF;
     if (HiddenExitIndicator_counter&$20)
     {
@@ -328,6 +354,8 @@ if (_C1  // _C1:  g.room_type=="C" && !exit_grid_xy
         {
             for(_i=ds_grid_width(HiddenExitIndicator_dg)-1; _i>=0; _i--)
             {
+                if (ds_grid_height(HiddenExitIndicator_dg) > 5)
+                    if (HiddenExitIndicator_dg[#_i,5]) continue;
                 _clm = HiddenExitIndicator_dg[#_i,$0]; // $0: ow clm
                 _row = HiddenExitIndicator_dg[#_i,$1]; // $1: ow row
                 
@@ -385,11 +413,12 @@ if (_C1  // _C1:  g.room_type=="C" && !exit_grid_xy
 &&  global.MarkItemLocations_state 
 &&  g.counter1&$40 )
 {
-    if (val(global.dm_save_file_settings[?STR_Randomize+STR_Item+STR_Locations])
+    if ((global.AP_connected && !is_undefined(dm_rando_locations[?"_MarkerCount"]))
+    ||  val(global.dm_save_file_settings[?STR_Randomize+STR_Item+STR_Locations])
     ||  val(global.dm_save_file_settings[?STR_Randomize+STR_PBAG+STR_Locations])
     ||  val(global.dm_save_file_settings[?STR_Randomize+STR_Key +STR_Locations]) )
     {
-        _count = val(f.dm_rando[?STR_Total+STR_Location+STR_Count]);
+        _count = val(dm_rando_locations[?"_MarkerCount"], val(f.dm_rando[?STR_Total+STR_Location+STR_Count]));
 
         // Per-OWRC icon selection: when several locations
         var _owrc_best       = ds_map_create(); // owrc_hex -> chosen location index _i
@@ -411,7 +440,9 @@ if (_C1  // _C1:  g.room_type=="C" && !exit_grid_xy
                 if (global.MarkItemLocations_state==2 
                 ||  _live_acquired)
                 {
-                    _item_id = f.dm_rando[?_datakey1+STR_Item+STR_ID+STR_Randomized];
+                    var _sourceLoc = val(dm_rando_locations[?_datakey1+"_Source"], _i);
+                    _item_id = f.dm_rando[?STR_Location+hex_str(_sourceLoc)+STR_Item+STR_ID+STR_Randomized];
+                    if (!is_undefined(dm_rando_locations[?"_MarkerCount"]) && is_undefined(_item_id)) _item_id = "";
 
                     // Room start only admits missing native placements
                     if (is_undefined(_item_id) && global.AP_connected
@@ -476,7 +507,12 @@ if (_C1  // _C1:  g.room_type=="C" && !exit_grid_xy
                             if (global.AP_connected && variable_global_exists("ap_checked_ids"))
                             {
                                 _count2 = 0;
-                                for (var _jj = 1; _jj <= _count; _jj++)
+                                if (!is_undefined(dm_rando_locations[?"_MarkerCount"]))
+                                {
+                                    _count2 = val(dm_rando_locations[?_owrc_+STR_Acquired+STR_Count]);
+                                    _logic_count = val(dm_rando_locations[?_owrc_+"_LogicCount"]);
+                                }
+                                else for (var _jj = 1; _jj <= _count; _jj++)
                                 {
                                     if (val(dm_rando_locations[?STR_Location+hex_str(_jj)+STR_OWRC], -1) == _owrc)
                                     {
@@ -502,7 +538,7 @@ if (_C1  // _C1:  g.room_type=="C" && !exit_grid_xy
                                     _live_boss_on = !is_undefined(_live_boss_opt)
                                         && real(_live_boss_opt);
                                 }
-                                if (_live_boss_on
+                                if (is_undefined(dm_rando_locations[?"_MarkerCount"]) && _live_boss_on
                                 && variable_global_exists("ap_boss_item_location_ids")
                                 && !is_undefined(global.ap_boss_item_location_ids))
                                 {
@@ -650,7 +686,8 @@ if (_C1  // _C1:  g.room_type=="C" && !exit_grid_xy
                                 if (global.AP_connected)
                                 {
                                     var _logic_text = "?";
-                                    if (global.ap_map_logic_ready) _logic_text = string(_logic_count);
+                                    if (global.ap_map_logic_ready && (is_undefined(dm_rando_locations[?"_MarkerCount"])
+                                    || global.ap_marker_logic_ready)) _logic_text = string(_logic_count);
                                     _text = string(_count2)+"/"+_logic_text+"("+string(_count1)+")";
                                 }
                                 _x -= (string_length(_text)*ItemAcquiredIndicator_FONT_W)>>1;

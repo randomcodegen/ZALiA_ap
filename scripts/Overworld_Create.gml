@@ -635,6 +635,27 @@ enc_objs_spawned_count = 0;
 
 // -------------------------------------------------------------------------
 Overworld_init_data();
+// hidden forest house was omitted from the vanilla sparkle table
+var _forestSecret = dm[?STR_OWRC+STR_Forest+STR_Hammer+"_0101"];
+if (!is_undefined(_forestSecret))
+{
+    var _hiddenCount = ds_grid_width(HiddenExitIndicator_dg);
+    var _alreadyMarked = false;
+    for (var _hint = 0; _hint < _hiddenCount; _hint++)
+        if (((HiddenExitIndicator_dg[#_hint,1]<<8)|HiddenExitIndicator_dg[#_hint,0]) == _forestSecret)
+            _alreadyMarked = true;
+    if (!_alreadyMarked)
+    {
+        ds_grid_resize(HiddenExitIndicator_dg,_hiddenCount+1,5);
+        HiddenExitIndicator_dg[#_hiddenCount,0] = _forestSecret&$FF;
+        HiddenExitIndicator_dg[#_hiddenCount,1] = _forestSecret>>8;
+        HiddenExitIndicator_dg[#_hiddenCount,2] = false;
+        HiddenExitIndicator_dg[#_hiddenCount,3] = 0;
+        HiddenExitIndicator_dg[#_hiddenCount,4] = 0;
+    }
+}
+ap_overworld_base_json = json_encode(dm);
+ap_overworld_base_area = ds_grid_write(dg_area);
 // -------------------------------------------------------------------------
 
 
@@ -791,6 +812,8 @@ for(_i=0; _i<_dg_ChangeTiles_Boots_W; _i++)
 }
 
 ds_list_destroy(_dl_RC); _dl_RC=undefined;
+ap_overworld_base_bti = ds_grid_write(dg_BTI);
+ap_overworld_base_hidden = ds_grid_write(HiddenExitIndicator_dg);
 
 // 11111111    11111111    11111111    11111111    
 //     11111111    11111111    11111111    11111111
@@ -917,6 +940,7 @@ _i++;
 //                                              //
 
 
+ap_overworld_base_warps = ds_grid_write(Warp_dg_DESTINATIONS);
 WarpText_can_draw = false;
 WarpText_FONT     = global.dl_game_font[|global.game_font_idx];
 WarpText_FONT_W   = sprite_get_width( WarpText_FONT);

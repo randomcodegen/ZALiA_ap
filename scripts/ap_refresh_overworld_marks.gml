@@ -1,18 +1,34 @@
 /// ap_refresh_overworld_marks()
+// collection updates need no HUD rebuild until the overworld or its map is visible
+if (g.room_type == "A")
+{
+    var _mapVisible = false;
+    if (variable_global_exists("PAUSE_MENU"))
+        if (instance_exists(global.PAUSE_MENU))
+            _mapVisible = global.PAUSE_MENU.canDrawSections > global.PAUSE_MENU.ANIM_FRAMES_DEF;
+    if (!_mapVisible)
+    {
+        global.ap_overworld_marks_dirty = true;
+        exit;
+    }
+}
+if (!variable_global_exists("OVERWORLD") || !instance_exists(global.OVERWORLD)) exit;
+with (global.OVERWORLD)
 {
     if (!variable_global_exists("ap_save_loaded") || !global.ap_save_loaded)
         exit;
-    if (!variable_global_exists("dm_rando_locations") || is_undefined(dm_rando_locations))
+    if (!variable_instance_exists(id,"dm_rando_locations") || is_undefined(dm_rando_locations))
         exit;
     if (!variable_global_exists("ap_checked_ids") || is_undefined(global.ap_checked_ids))
         exit;
 
-    var _count = val(f.dm_rando[?STR_Total+STR_Location+STR_Count]);
+    var _count = val(dm_rando_locations[?"_MarkerCount"], val(f.dm_rando[?STR_Total+STR_Location+STR_Count]));
     if (is_undefined(_count) || _count <= 0)
         exit;
 
     // Clear per-OWRC acquired counts, then rebuild
     var _owrc_acquired = ds_map_create();
+    var _owrc_logic = ds_map_create();
 
     var _i, _dk, _owrc, _owrc_, _ap_id, _acq;
     for (_i = 1; _i <= _count; _i++)
@@ -44,7 +60,7 @@
 
         _owrc_ = hex_str(_owrc);
         _ap_id = val(dm_rando_locations[?_dk + "_AP_ID"], 387642575169 + (_i - 1));
-        if (variable_global_exists("ap_location_name_to_id")
+        if (is_undefined(dm_rando_locations[?"_MarkerCount"]) && variable_global_exists("ap_location_name_to_id")
         && !is_undefined(global.ap_location_name_to_id))
         {
             var _ap_desc = f.dm_rando[?_dk + STR_Description];
@@ -59,6 +75,10 @@
         dm_rando_locations[?_dk + STR_Acquired] = _acq;
 
         _owrc_acquired[?_owrc_] = val(_owrc_acquired[?_owrc_]) + _acq;
+        var _logic = val(global.ap_in_logic_ids[?_ap_id]);
+        if (!is_undefined(dm_rando_locations[?"_MarkerCount"]))
+            _logic = val(global.ap_marker_in_logic[?_owrc_+":"+string(_ap_id)]);
+        _owrc_logic[?_owrc_] = val(_owrc_logic[?_owrc_]) + (_acq || _logic);
 
         // Ensure _count1 for this OWRC exists
         if (is_undefined(dm_rando_locations[?_owrc_ + STR_Item + STR_Count]))
@@ -72,7 +92,7 @@
         var _boss_opt = ds_map_find_value(global.ap_slot_data, "boss_item_locations");
         _boss_on = !is_undefined(_boss_opt) && real(_boss_opt);
     }
-    if (_boss_on)
+    if (is_undefined(dm_rando_locations[?"_MarkerCount"]) && _boss_on)
     {
         var _boss_dungeon, _boss_id, _boss_home;
         for (_boss_dungeon = 1; _boss_dungeon <= 7; _boss_dungeon++)
@@ -110,9 +130,12 @@
     while (!is_undefined(_ok))
     {
         dm_rando_locations[?_ok + STR_Acquired + STR_Count] = _owrc_acquired[?_ok];
+        dm_rando_locations[?_ok + "_LogicCount"] = _owrc_logic[?_ok];
         _ok = ds_map_find_next(_owrc_acquired, _ok);
     }
     ds_map_destroy(_owrc_acquired);
+    ds_map_destroy(_owrc_logic);
+    global.ap_overworld_marks_dirty = false;
 
     show_debug_message("AP: Refreshed overworld marks for " + string(_count) + " locations");
 }

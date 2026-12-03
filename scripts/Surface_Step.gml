@@ -130,8 +130,10 @@ if (can_update_frame_)
 can_draw_keys  = false;
 can_draw_hints = false;
 var _MENU_PAUSE = g.gui_state==g.gui_state_PAUSE;
-var _OVERWORLD_PAUSE = g.room_type=="C" && g.overworld_paused;
-if (_MENU_PAUSE || _OVERWORLD_PAUSE)
+var _OVERWORLD_PAUSE = g.room_type=="C" && g.overworld_paused
+                   && g.gui_state==g.gui_state_NONE
+                   && Dev_RmWarper.state==Dev_RmWarper.STATE_IDLE;
+if ((_MENU_PAUSE || _OVERWORLD_PAUSE) && !ap_console_blocks_input())
 {
     var _KEYS_REQUESTED = keyboard_check(vk_f4) || Input.GP_Other2_held; // GP_Face4_held, GP_Other2_held (xbox Y)
     var _HINT_REQUESTED = keyboard_check(vk_f3) || Input.GP_Other1_held; // GP_Face2_held, GP_Other1_held (xbox B)
@@ -200,7 +202,7 @@ if (global.RenderFrameDelay_timer)
 
 
 
-AppVersion_can_draw = keyboard_check(vk_f8);
+AppVersion_can_draw = !ap_console_blocks_input() && keyboard_check(vk_f8);
 if (AppVersion_can_draw)
 {
     AppVersion_xl = viewXL()+8;

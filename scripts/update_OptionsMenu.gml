@@ -1,7 +1,7 @@
 /// update_OptionsMenu()
 
 
-if (g.room_type!="A")
+if (g.room_type!="A" && g.room_type!="C")
 {
     return false;
 }
@@ -51,7 +51,9 @@ with(global.OPTIONS_MENU)
         {
             if (OpenClose_Key_pressed 
             &&  g.gui_state==g.gui_state_NONE 
-            &&  g.room_type=="A" )
+            && (g.room_type=="A"
+            || (g.room_type=="C" && g.overworld_paused
+            &&  Dev_RmWarper.state==Dev_RmWarper.STATE_IDLE)) )
             //if (OpenClose_Key_pressed)
             {
                 OpenClose_Key_pressed = false;

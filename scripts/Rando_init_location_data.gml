@@ -2025,14 +2025,14 @@ for(_i=0; _i<_total_location_COUNT; _i++)
                          if (ds_list_find_index(dl_item_location_NUMS,_loc_num)!=-1) ds_list_add(dl_ITEMS,_item_id);
                     else if (ds_list_find_index(dl_pbag_location_NUMS,_loc_num)!=-1) ds_list_add(dl_PBAGS,_item_id);
                     else if (ds_list_find_index(dl_key_location_NUMS, _loc_num)!=-1) ds_list_add(dl_KEYS, _item_id);
-                    if (_loc_num <= 30)
+                    if (DEBUG && _loc_num <= 30)
                         show_debug_message("RILD loc=$" + hex_str(_loc_num) + " rm=" + _rm_name + " itype=" + _item_type + " spawn=" + _spawn_datakey + " obj=" + object_get_name(_obj));
                     break;//_j
                 }
             }
         }
     }
-    if (_loc_num <= 30 && _num < _num1)
+    if (DEBUG && _loc_num <= 30 && _num < _num1)
         show_debug_message("RILD loc=$" + hex_str(_loc_num) + " rm=" + _rm_name + " itype=" + _item_type + " NO MATCH (found " + string(_num) + "/" + string(_num1) + " spawns)");
 }
 

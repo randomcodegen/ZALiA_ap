@@ -1,29 +1,17 @@
 /// obj_ap_client_Step()
 {
-    ap_console_step();
-
-    var _poll_start = current_time;
-    var _poll_gap = _poll_start - global.ap_trace_last_poll;
-    global.ap_trace_last_poll = _poll_start;
-    if (!global.ap_ever_connected && _poll_gap > 250)
-        ap_connection_trace("game poll gap=" + string(_poll_gap) + "ms");
     var _script = apclient_poll();
-    var _poll_ms = current_time - _poll_start;
-    if (_poll_ms > 16) ap_connection_trace("slow DLL poll=" + string(_poll_ms) + "ms");
     // JSON events already have their original payload in the DLL. Reading it
     // directly avoids the generated GML script's character escaping entirely.
-    var _event = apclient_json_source();
+    var _event = "";
+    if (_script != "{}" && _script != "")
+        _event = apclient_json_source();
     if (_event == "ap_slot_connected") ap_slot_connected(apclient_json_dump(0));
     else if (_event == "ap_print_json") ap_print_json(apclient_json_dump(0));
     else if (_event == "ap_bounced") ap_bounced(apclient_json_dump(0));
     else if (_script != "{}" && _script != "")
     {
-        var _batch_start = current_time;
-        var _callback_ms = 0;
-        var _event_count = 0;
         var _remaining = _script;
-        ap_connection_trace("batch received chars=" + string(string_length(_script))
-            + " DLL_poll=" + string(_poll_ms) + "ms");
         var _semi_pos, _block, _eq, _j_val;
         _j_val = "";
 
@@ -130,9 +118,6 @@
                     _func = string_delete(_func, string_length(_func), 1);
                 if (_a == "j") _a = _j_val;
 
-                var _callback_start = current_time;
-                _event_count++;
-                ap_connection_trace(_func + " begin args_chars=" + string(string_length(_a)));
                 if (_func == "ap_room_info") ap_room_info(_a);
                 else if (_func == "ap_slot_connected") ap_slot_connected(_a);
                 else if (_func == "ap_slot_refused") ap_slot_refused(real(_a));
@@ -148,14 +133,8 @@
                 else if (_func == "ap_location_checked") ap_location_checked(real(_a));
                 else if (_func == "ap_print_json") ap_print_json(_a);
                 else if (_func == "ap_bounced") ap_bounced(_a);
-                var _elapsed = current_time - _callback_start;
-                _callback_ms += _elapsed;
-                ap_connection_trace(_func + " end handler=" + string(_elapsed) + "ms");
             }
         }
-        ap_connection_trace("batch done events=" + string(_event_count)
-            + " parser=" + string(current_time - _batch_start - _callback_ms)
-            + "ms handlers=" + string(_callback_ms) + "ms");
     }
 
     // Only visible popups age
@@ -165,7 +144,7 @@
         for (_mt_i = min(3, ds_list_size(global.ap_message_timers)) - 1; _mt_i >= 0; _mt_i--)
         {
             if (global.ap_message_timers[|_mt_i] > 0)
-                global.ap_message_timers[|_mt_i] -= 1;
+                global.ap_message_timers[|_mt_i] = max(0, global.ap_message_timers[|_mt_i] - delta_time / 1000);
             if (global.ap_message_timers[|_mt_i] == 0)
             {
                 ds_list_delete(global.ap_message_buffer, _mt_i);
@@ -310,7 +289,7 @@
         show_debug_message("AP: Delivered " + string(_dxp) + " banked P-Bag XP to f.xpPending (now " + string(f.xpPending) + ")");
     }
 
-    if (!global.AP_connected && !global.AP_connect_attempted)
+    if (!global.ap_manual_disconnect && !global.AP_connected && !global.AP_connect_attempted)
     {
         var _pw = "(none)";
         if (string_length(global.ap_password) > 0) _pw = "***";
@@ -325,17 +304,19 @@
     }
 
     // Auto-login to slot once room info is
-    if (apclient_get_state() == global.AP_STATE_ROOM_INFO
-    &&  !global.AP_slot_connect_attempted)
+    if (!global.ap_manual_disconnect && !global.AP_slot_connect_attempted)
     {
-        global.AP_slot_connect_attempted = true;
-        ap_connection_trace("slot login request begin");
-        apclient_connect_slot(global.ap_slot, global.ap_password, "[]");
-        ap_connection_trace("slot login request returned");
+        if (apclient_get_state() == global.AP_STATE_ROOM_INFO)
+        {
+            global.AP_slot_connect_attempted = true;
+            ap_connection_trace("slot login request begin");
+            apclient_connect_slot(global.ap_slot, global.ap_password, "[]");
+            ap_connection_trace("slot login request returned");
+        }
     }
 
     // End connection attempt. /connect starts the next one.
-    if (!global.AP_connected && !global.ap_console_failure_shown
+    if (!global.ap_manual_disconnect && !global.AP_connected && !global.ap_console_failure_shown
     &&  global.AP_connect_attempted && global.ap_connect_started > 0
     &&  current_time - global.ap_connect_started >= 15000)
     {
@@ -345,6 +326,7 @@
         global.ap_console_failure_shown = true;
         if (!global.ap_console_open)
         {
+            ap_console_edit("set", "", false);
             keyboard_string = "";
             ds_list_clear(global.ap_console_matches);
             global.ap_console_completion_input = "";

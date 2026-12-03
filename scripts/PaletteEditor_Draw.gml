@@ -1,4 +1,5 @@
 /// PaletteEditor_Draw()
+if (ap_console_blocks_input()) exit;
 
 
 // ---------------------------------------------------------------------

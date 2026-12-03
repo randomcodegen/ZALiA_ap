@@ -480,6 +480,7 @@ if (val(global.dm_save_file_settings[?STR_Randomize+STR_Item+STR_Locations]))
 
 
 
+ap_rebuild_overworld_markers();
 var _all_conditions_met = true;
 
 for(_i=1; _i<=6; _i++)

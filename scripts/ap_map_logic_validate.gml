@@ -3,7 +3,7 @@ var _data = argument0;
 if (val(_data[?"version"], -1) != 1) return false;
 var _rc = _data[?"region_count"];
 var _start = _data[?"start"];
-if (!is_real(_rc) || _rc < 1 || _rc > 512 || _rc != floor(_rc)) return false;
+if (!is_real(_rc) || _rc < 1 || _rc > 131072 || _rc != floor(_rc)) return false;
 if (!is_real(_start) || _start < 0 || _start >= _rc || _start != floor(_start)) return false;
 var _list = _data[?"nodes"];
 if (!is_real(_list) || !ds_exists(_list, ds_type_list)) return false;
@@ -13,7 +13,7 @@ _list = _data[?"locations"];
 if (!is_real(_list) || !ds_exists(_list, ds_type_list)) return false;
 var _nodes = _data[?"nodes"];
 var _nc = ds_list_size(_nodes);
-if (_nc < 1 || _nc > 8192) return false;
+if (_nc < 1 || _nc > 32768) return false;
 for (var _i = 0; _i < _nc; _i++)
 {
     var _row = _nodes[|_i];
@@ -49,7 +49,7 @@ for (var _kind = 0; _kind < 2; _kind++)
 {
     var _rows = _data[?"entrances"];
     if (_kind == 1) _rows = _data[?"locations"];
-    if (ds_list_size(_rows) > 4096) { _valid = false; break; }
+    if (ds_list_size(_rows) > 262144) { _valid = false; break; }
     for (var _i = 0; _i < ds_list_size(_rows); _i++)
     {
         var _row = _rows[|_i];

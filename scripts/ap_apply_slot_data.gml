@@ -148,6 +148,20 @@
         else show_debug_message("AP: failed to parse kakusu_selected_indices");
     }
 
+    ap_connection_trace("room shuffle decode begin");
+    var _roomValid = ap_room_shuffle_decode(_dm);
+    ap_connection_trace("room shuffle decode end");
+    if (!_roomValid) exit;
+    ap_connection_trace("overworld decode begin");
+    var _overworldValid = ap_overworld_decode(val(_dm[?"overworld_layout"], "{}"), val(_dm[?"randomize_overworld"]));
+    ap_connection_trace("overworld decode end");
+    if (!_overworldValid)
+    {
+        global.AP_last_error = "Invalid or unsupported Archipelago overworld layout.";
+        global.ap_created_manifest_error = true;
+        exit;
+    }
+
     // Authoritative town/dungeon shuffle layouts (content -> tile)
     if (variable_global_exists("ap_town_position") && !is_undefined(global.ap_town_position)
     &&  ds_exists(global.ap_town_position, ds_type_map))

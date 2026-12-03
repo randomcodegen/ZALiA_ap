@@ -98,7 +98,12 @@ if (HiddenExitIndicator_can_draw)
             
             _x = HiddenExitIndicator_dg[#_i,$3]; // $3: draw x
             _y = HiddenExitIndicator_dg[#_i,$4]; // $4: draw y
-            draw_sprite_(HiddenExitIndicator_sprite,0, _x,_y, -1, HiddenExitIndicator_xscale,HiddenExitIndicator_yscale);
+            var _passage = false;
+            if (ds_grid_height(HiddenExitIndicator_dg) > 5) _passage = HiddenExitIndicator_dg[#_i,5];
+            if (_passage)
+                draw_sprite_(spr_arrow_3b_WRB,0, _x,_y, -1, 1,1);
+            else
+                draw_sprite_(HiddenExitIndicator_sprite,0, _x,_y, -1, HiddenExitIndicator_xscale,HiddenExitIndicator_yscale);
         }
     }
 }
@@ -307,11 +312,11 @@ if (_C1  // _C1:  g.room_type=="C" && !exit_grid_xy
 
 // Draw check mark over tile if the item has been acquired
 // -------------------------------------------------------------------
-if (ItemAcquiredIndicator_can_draw)
+if (ItemAcquiredIndicator_can_draw && (!global.AP_connected || global.ap_show_markers))
 {
     ItemAcquiredIndicator_can_draw = false;
     
-    _count1 = val(f.dm_rando[?STR_Total+STR_Location+STR_Count]);
+    _count1 = val(dm_rando_locations[?"_MarkerCount"], val(f.dm_rando[?STR_Total+STR_Location+STR_Count]));
     for(_i=1; _i<=_count1; _i++)
     {
         _datakey1 = STR_Location+hex_str(_i);

@@ -1,4 +1,5 @@
 /// obj_start_Step()
+if (ap_console_blocks_input()) exit;
 
 
 if (counter>=DURATION1)

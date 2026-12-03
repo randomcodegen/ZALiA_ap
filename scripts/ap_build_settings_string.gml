@@ -7,6 +7,7 @@
         return "{}";
     }
     var _out = ds_map_create();
+    var _procedural = val(_dm[?"randomize_overworld"]) == 2;
 
     // Helper: read a value from the slot_data map
     var _v;
@@ -37,16 +38,18 @@
     _v = ds_map_find_value(_dm, "randomize_spell_cost");
     if (!is_undefined(_v)) _out[?STR_Randomize+STR_Spell+STR_Cost] = _v;
 
-    _v = ds_map_find_value(_dm, "randomize_dungeon_rooms");
-    if (!is_undefined(_v)) _out[?STR_Randomize+STR_Dungeon+STR_Room] = _v;
+    // AP room layouts and connections come from the server
+    _out[?STR_Randomize+STR_Dungeon+STR_Room] = 0;
 
     _v = ds_map_find_value(_dm, "randomize_dungeon_locations");
+    if (_procedural) _v = 0; // the server's overworld packet already places these entrances
     if (!is_undefined(_v)) _out[?STR_Randomize+STR_Dungeon+STR_Locations] = _v;
 
     _v = ds_map_find_value(_dm, "randomize_dungeon_boss");
     if (!is_undefined(_v)) _out[?STR_Randomize+STR_Dungeon+STR_Boss] = _v;
 
     _v = ds_map_find_value(_dm, "randomize_town_locations");
+    if (_procedural) _v = 0;
     if (!is_undefined(_v)) _out[?STR_Randomize+STR_Town+STR_Locations] = _v;
 
     _v = ds_map_find_value(_dm, "enemy_difficulty");

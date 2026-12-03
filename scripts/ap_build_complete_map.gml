@@ -5,7 +5,8 @@
         show_debug_message("AP_FILL: AP_location_map missing, creating");
         global.AP_location_map = ds_map_create();
     }
-    if (!variable_global_exists("ap_location_name_to_id") || is_undefined(global.ap_location_name_to_id))
+    if (!global.ap_created_manifest_ready
+    && (!variable_global_exists("ap_location_name_to_id") || is_undefined(global.ap_location_name_to_id)))
     {
         show_debug_message("AP_FILL: ap_location_name_to_id not available, skipping");
         exit;
@@ -60,10 +61,13 @@
             if (_ap_id == 0) _ap_id = 387642575169 + (_loc_num - 1);
         }
         if (_ap_id <= 0) continue;
+        var _ap_key = string(_ap_id);
+        global.AP_location_map[?_ap_key+"_desc"] = _desc;
 
         // Add spawn datakey entry
         if (!is_undefined(_SPAWN_DATAKEY) && _SPAWN_DATAKEY != "" && _SPAWN_DATAKEY != "undefined")
         {
+            global.AP_location_map[?_ap_key+"_spawn"] = _SPAWN_DATAKEY;
             if (is_undefined(global.AP_location_map[?_SPAWN_DATAKEY]))
             {
                 global.AP_location_map[?_SPAWN_DATAKEY] = _ap_id;
@@ -73,6 +77,15 @@
                 // Also add coord key if coordinates exist
                 var _cx = val(g.dm_spawn[?_SPAWN_DATAKEY + "_x"], 0);
                 var _cy = val(g.dm_spawn[?_SPAWN_DATAKEY + "_y"], 0);
+                if (_cx <= 0 || _cy <= 0)
+                {
+                    var _native_item = dm_save_data[?STR_Location+hex_str(_loc_num)+STR_Item+STR_ID+STR_Randomized];
+                    if (is_string(_native_item))
+                    {
+                        _cx = val(g.dm_spawn[?_native_item+"_x"], 0);
+                        _cy = val(g.dm_spawn[?_native_item+"_y"], 0);
+                    }
+                }
                 if (_cx > 0 && _cy > 0)
                 {
                     var _coord_key = _SPAWN_DATAKEY + "_" + hex_str(_cx) + "_" + hex_str(_cy);

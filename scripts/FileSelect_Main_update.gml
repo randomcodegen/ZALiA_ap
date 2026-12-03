@@ -33,6 +33,7 @@ if (input_start_pressed) // OPTION HAS BEEN SELECTED
 {
     if (Main_cursor<SAVE_FILE_MAX) // Go to Play game
     {
+        if (global.AP_connected) ap_connection_trace("save select restore defaults begin");
         ds_map_clear(g.dm_room_history);
         
         // in case switching files and prev file changed data in these datasets
@@ -51,6 +52,7 @@ if (input_start_pressed) // OPTION HAS BEEN SELECTED
         ds_map_clear(global.dm_randomized_tiles01);
         
         set_save_props_def();
+        if (global.AP_connected) ap_connection_trace("save select restore defaults end");
         save_num_selected = Main_cursor+1;
         file_load(save_num_selected);
         if (g.mod_ContinueFrom&g.mod_ContinueFrom_TWN2) f.reen_new_run = get_continue_reen();

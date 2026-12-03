@@ -107,6 +107,7 @@ _dm_save_data[?f.SDNAME_saveCreated]            = _SAVE_IS_CREATED_STATE;
 _dm_save_data[?f.SDNAME_save_name]              = _SAVE_NAME;
 
 _dm_save_data[?f.SDNAME_questNum]               = f.quest_num;
+if (val(f.dm_rando[?"_APRoomActive"])) _dm_save_data[?"_APTownSaveEntry"] = f.reen_new_run;
 _dm_save_data[?STR_Game+STR_Complete+STR_Count] = f.game_completed_count;
 _dm_save_data[?f.SDNAME_deathCount]             = f.death_count;
 

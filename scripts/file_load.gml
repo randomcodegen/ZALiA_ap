@@ -12,6 +12,7 @@ var _spell;
 
 var _FILE_NUM  = clamp(argument0, 1,SAVE_FILE_MAX);
 var _FILE_NAME = f.dl_file_names[|_FILE_NUM-1];
+if (global.AP_connected) ap_connection_trace("save load begin file=" + string(_FILE_NUM));
 
 if(!file_exists(_FILE_NAME))
 {
@@ -34,6 +35,7 @@ if (_dm_file_data==-1) // `json_decode` returns -1 if it fails
     show_debug_message("");
     exit; // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 }
+if (global.AP_connected) ap_connection_trace("save main JSON decoded");
 
 
 
@@ -164,6 +166,7 @@ if(!is_undefined(_dm_save_file_settings_ENCODED))
 
 // ===================================================================
 // RANDO -----------------------------------------------------------
+if (global.AP_connected) ap_connection_trace("save settings restored");
 var _QUEST_KEY = STR_Quest+hex_str(f.quest_num);
 //var _RANDO_ACTIVE = val(_dm_file_data[?STR_Rando+STR_Active]);
 //var _RANDO_ACTIVE = val(_dm_file_data[?_QUEST_KEY+STR_Rando+STR_Active]);
@@ -223,6 +226,33 @@ if (file_exists(_RANDO_DATA_FILE_NAME))
 
 
 
+
+if (global.AP_connected) ap_connection_trace("save rando JSON decoded keys=" + string(ds_map_size(f.dm_rando)));
+if (global.AP_connected) ap_connection_trace("save apply overworld begin");
+var _layoutValid = ap_overworld_apply(f.dm_rando);
+if (global.AP_connected) ap_connection_trace("save apply overworld end");
+if (_layoutValid && global.AP_connected)
+{
+    ap_connection_trace("save apply rooms begin");
+    _layoutValid = ap_room_shuffle_apply(f.dm_rando);
+    ap_connection_trace("save apply rooms end");
+}
+if (!_layoutValid)
+{
+    global.ap_room_shuffle_ready = false;
+    global.ap_room_shuffle_enabled = false;
+    global.AP_connected = false;
+    apclient_disconnect();
+    show_message(global.AP_last_error);
+    exit;
+}
+if (val(f.dm_rando[?"_APRoomActive"]))
+{
+    global.SceneRando_enabled = false;
+    f.reen_new_run = REEN_DEFAULT;
+    if (g.mod_ContinueFrom & g.mod_ContinueFrom_TWN2)
+        f.reen_new_run = val(_dm_file_data[?"_APTownSaveEntry"], REEN_DEFAULT);
+}
 
 // AP location map
 if (!variable_global_exists("AP_location_map"))
@@ -351,6 +381,7 @@ if (_loaded_map)
 }
 
 // Restore AP items received index (prevents re-grant
+if (global.AP_connected) ap_connection_trace("save AP map restored entries=" + string(ds_map_size(global.AP_location_map)));
 var _ap_index_restore = _dm_file_data[?"_AP_Items_Received_Index"];
 if (!is_undefined(_ap_index_restore))
 {
@@ -680,6 +711,7 @@ f.file_num = _FILE_NUM;
 
 
 ds_map_destroy(_dm_file_data); _dm_file_data=undefined;
+if (global.AP_connected) ap_connection_trace("save native data restored");
 
 
 
@@ -735,6 +767,7 @@ if (global.AP_connected
 // Trigger pending-queue flush for items deferred
 if (variable_global_exists("ap_pending_ready"))
     global.ap_pending_ready = true;
+if (global.AP_connected) ap_connection_trace("save load end");
 show_debug_message("");
 
 

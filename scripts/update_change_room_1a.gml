@@ -43,6 +43,7 @@ else if (_EXITING_OW)
     _datakey = hex_str(global.OVERWORLD.exit_owrc)+hex_str(global.OVERWORLD.pc_dir)+STR_Exit;
     f.reen = val(global.OVERWORLD.dm[?_datakey], REEN_DEFAULT);
     f.reen = val(f.dm_rando[?_datakey], f.reen); // this returns the vanilla exit if rando isn't active
+    f.reen = ap_room_shuffle_entry(f.reen);
     //sdm(_datakey+" - "+string(val(f.dm_rando[?_datakey]))); // 803004_Exit - _TownA_0210
 }
 else
@@ -105,7 +106,7 @@ if (_EXITING_RM)
             
             if (_i==_COUNT1)
             {   // The correct sequence of exits has been taken.
-                f.reen = val(dm_rm[?_datakey+STR_Complete+STR_Exit+STR_Name], f.reen);
+                f.reen = ap_room_shuffle_entry(val(dm_rm[?_datakey+STR_Complete+STR_Exit+STR_Name], f.reen));
                 aud_play_sound(get_audio_theme_track(STR_Secret));
             }
         }
@@ -206,8 +207,15 @@ if (_GOING_TO_OW
     {
         var _DEFAULT = val(dm[?MK_OWRC_NPAL1],OWRC_DFL);
         _datakey = g.exit_leave.exitName;
+        if (val(f.dm_rando[?"_APRoomActive"]))
+        {
+            var _placement = f.dm_rando[?"_APRoomSlot" + get_exit_rm_name(_datakey)];
+            if (!is_undefined(_placement))
+                _datakey = _placement + string_copy(_datakey,RmName_LEN+1,2);
+        }
         //pcrc = val(dm[?_datakey+STR_OWRC], _DEFAULT); // goto owrc
         pcrc = val(g.dm_rm[?   _datakey+STR_OWRC], _DEFAULT); // goto owrc
+        // the procedural layout stores the exact return tile for each exit
         pcrc = val(f.dm_rando[?_datakey+STR_OWRC], pcrc);
         
         pc_ow_x  = ((pcrc>>0)&$FF) <<SHIFT;

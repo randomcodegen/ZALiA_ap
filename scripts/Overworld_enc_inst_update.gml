@@ -260,6 +260,41 @@ for(_i=0; _i<_DG_WIDTH; _i++)
         // -------------------------------------------------------------
         // TODO: Add "count" data to ow enc area objects. 
         // $20 is just guessing there won't be more than that.
+        if (global.ap_overworld_enabled && global.ap_overworld_data[?"version"] == 2)
+        {
+            // native encounter rectangles describe the old geography
+            var _rooms = ds_list_create();
+            var _encArea = g.area_name;
+            // area high-byte flag $80: item-gated West tile, use East encounter scenes
+            var _areaCode = dg_area[#_pc_clm,_pc_row]; // -1: no area
+            if (_areaCode >= 0 && (_areaCode>>8)&$80) _encArea = Area_EastA;
+            for (var _n = 1; _n <= $20; _n++)
+            {
+                var _candidate = dm_enc[?STR_Rm+_biome+_encArea+hex_str(_n)];
+                if (!is_undefined(_candidate)) ds_list_add(_rooms,_candidate);
+            }
+            if (!ds_list_size(_rooms) && _encArea != g.area_name)
+            {   // East has no scene for this biome
+                for (var _n = 1; _n <= $20; _n++)
+                {
+                    var _candidate = dm_enc[?STR_Rm+_biome+g.area_name+hex_str(_n)];
+                    if (!is_undefined(_candidate)) ds_list_add(_rooms,_candidate);
+                }
+            }
+            var _roomCount = ds_list_size(_rooms);
+            if (_roomCount)
+            {
+                var _choice = ((_pc_clm>>3)+(_pc_row>>3)) mod _roomCount;
+                _rm_name = _rooms[|_choice];
+                ds_list_destroy(_rooms);
+                g.encounter_type = dg_enc_inst[#_i,0];
+                pcrc = (_pc_row<<8)|_pc_clm;
+                exit_owrc = pcrc;
+                enc_reen = _rm_name+"00";
+                exit;
+            }
+            ds_list_destroy(_rooms);
+        }
         _count=$20;  _count_j=_count;
         for(_j=0; _j<_count_j; _j++) // Each rm for this _biome of g.area_name
         {

@@ -1,4 +1,5 @@
 /// GameOverScreen_Step()
+if (ap_console_blocks_input()) exit;
 
 
     timer--;

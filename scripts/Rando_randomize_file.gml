@@ -31,7 +31,7 @@ var _i, _val, _datakey;
 var _file, _file_data;
 
 
-DEBUG = true;
+DEBUG = !global.AP_connected;
 if (DEBUG){
 debug_str = undefined;
 debug_data_count = 0;
@@ -102,7 +102,15 @@ ds_map_destroy(_dm_SETTINGS); _dm_SETTINGS=undefined;
 
 
 //==========================================================================
+if (global.AP_connected) ap_connection_trace("native rando generate begin");
 Rando_generate(_QUEST_NUM, Rando_SEED);
+if (global.AP_connected) ap_connection_trace("native rando generate end");
+if (global.AP_connected) ap_connection_trace("apply saved overworld begin");
+if (!ap_overworld_apply(dm_save_data)) exit;
+if (global.AP_connected) ap_connection_trace("apply saved overworld end");
+if (global.AP_connected) ap_connection_trace("apply saved room shuffle begin");
+if (!ap_room_shuffle_apply(dm_save_data)) exit;
+if (global.AP_connected) ap_connection_trace("apply saved room shuffle end");
 //==========================================================================
 
 
@@ -115,6 +123,7 @@ Rando_generate(_QUEST_NUM, Rando_SEED);
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // SAVE THE DATA --------------------------------------------------
 // ===============================================================================
+if (global.AP_connected) ap_connection_trace("rando save writes begin");
 var _dm_save_data = ds_map_create();
 var _RANDO_DATA_FILE_NAME = f.dl_FILE_NAME_PREFIX[|FILE_NUM-1]+STR_Rando+STR_Data+".txt";
 if (file_exists(_RANDO_DATA_FILE_NAME))
@@ -132,7 +141,10 @@ if (file_exists(_RANDO_DATA_FILE_NAME))
 
 _datakey = STR_Quest+hex_str(_QUEST_NUM);
 _dm_save_data[?_datakey+STR_Rando+STR_Data] = json_encode(dm_save_data);
-_dm_save_data[?_datakey+STR_Rando+STR_Debug+STR_Data] = json_encode(dm_debug_data);
+if (DEBUG)
+    _dm_save_data[?_datakey+STR_Rando+STR_Debug+STR_Data] = json_encode(dm_debug_data);
+else
+    ds_map_delete(_dm_save_data, _datakey+STR_Rando+STR_Debug+STR_Data);
 
 _file = file_text_open_write(working_directory+_RANDO_DATA_FILE_NAME);
         file_text_write_string(_file, json_encode(_dm_save_data));
@@ -153,6 +165,8 @@ _file = file_text_open_write(working_directory+_DUNGEON_TILESET_FILE_NAME);
 
 
 // ===============================================================================
+if (DEBUG)
+{
 var _RANDO_SPOILER_FILE_NAME = f.dl_FILE_NAME_PREFIX[|FILE_NUM-1]+STR_Rando+"_Spoiler"+".txt";
 _file = file_text_open_write(working_directory+_RANDO_SPOILER_FILE_NAME);
 for(_i=0; _i<debug_data_count; _i++)
@@ -172,6 +186,8 @@ file_text_close(_file);
 show_debug_message("");
 show_debug_message("Save File  '"+_FILE_NAME+"', Save Name  '"+_SAVE_NAME+"',  rando data saved!");
 show_debug_message("");
+}
+if (global.AP_connected) ap_connection_trace("rando save writes end");
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 

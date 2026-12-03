@@ -2262,6 +2262,7 @@ coming_from_DEAD = _a++;
 coming_from_RM_A = _a++;
 coming_from_RM_C = _a++;
 coming_from = coming_from_FILE;
+ap_return_to_zelda = false;
 
 
 // Track the order of all rooms visited, including rmA, rmB, rmC types. 

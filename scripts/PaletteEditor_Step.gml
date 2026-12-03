@@ -1,4 +1,5 @@
 /// PaletteEditor_Step()
+if (ap_console_blocks_input()) exit;
 
 
 var _i, _idx;

@@ -7,6 +7,7 @@
     global.ap_console_failure_shown = true;
     if (!global.ap_console_open)
     {
+        ap_console_edit("set", "", false);
         keyboard_string = "";
         ds_list_clear(global.ap_console_matches);
         global.ap_console_completion_input = "";

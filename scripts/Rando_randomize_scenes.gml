@@ -1,5 +1,12 @@
 /// Rando_randomize_scenes()
 
+if (variable_global_exists("ap_room_shuffle_enabled") && global.ap_room_shuffle_enabled)
+{
+    global.SceneRando_enabled = false;
+    save_game_pref();
+    exit;
+}
+
 
 var _i,_j, _count;
 var _data;
@@ -26,6 +33,24 @@ for(_i=0; _i<_GROUP_COUNT; _i++)
     if(!is_undefined(_data))
     {
         ds_list_read(_dl_group_scenes1, _data);
+        // the source catalogue is shared.
+        // exclude Quest 2 rooms from both sides of a Quest 1 shuffle
+        if (QUEST_NUM==1)
+        {
+            for(_j=ds_list_size(_dl_group_scenes1)-1; _j>=0; _j--)
+            {
+                _scene_name1 = _dl_group_scenes1[|_j];
+                var _area = string_copy(_scene_name1,1,AreaID_LEN);
+                if (_area==Area_PalcH || _area==Area_TownB
+                ||  val(g.dm_rm[?_scene_name1+MapAreaName_DATAKEY], "")=="DRAGMIRE"
+                ||  isVal(_scene_name1, Area_TownA+"78",
+                          Area_EastA+"74", Area_EastA+"75", Area_EastA+"76", Area_EastA+"77",
+                          Area_EastA+"C0", Area_EastA+"C1", Area_EastA+"C2", Area_EastA+"C3", Area_EastA+"C6"))
+                {
+                    ds_list_delete(_dl_group_scenes1, _j);
+                }
+            }
+        }
         _count = ds_list_size(_dl_group_scenes1);
         if (_count>1)
         {

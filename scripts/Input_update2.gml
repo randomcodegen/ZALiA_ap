@@ -37,7 +37,7 @@ if (g.room_type=="C"
 &&  g.ChangeRoom_timer<=0 
 &&  g.gui_state==g.gui_state_NONE )
 {
-    if (Pause_pressed)
+    if (Pause_pressed && Dev_RmWarper.state==Dev_RmWarper.STATE_IDLE)
     //if (Pause_held     // Start button is being held
     //&& !(heldPrev&S) ) // Start button was NOT held last frame
     {
@@ -46,7 +46,7 @@ if (g.room_type=="C"
         else                    aud_play_sound(global.OVERWORLD.Pause_SOUND2);
     }
 }
-else
+else if (g.room_type!="C" || g.gui_state!=g.gui_state_OPTIONS)
 {
     g.overworld_paused = false;
 }

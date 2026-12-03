@@ -1,10 +1,12 @@
 /// Dev_RmWarper_Step()
+if (ap_console_blocks_input()) exit;
 
 // 2024/09/12. Anyone can use. This is useful if the player is making custom content and needs to get somewhere fast.
 //if(!DEV 
 //|| !g.DevTools_state 
-if (g.room_type != "A" 
-||  g.gui_state != g.gui_state_PAUSE )
+var _pauseActive = (g.room_type=="A" && g.gui_state==g.gui_state_PAUSE)
+                || (g.room_type=="C" && g.overworld_paused && g.gui_state==g.gui_state_NONE);
+if (!_pauseActive)
 {
     //timer = $80;
     state = STATE_IDLE;
@@ -107,13 +109,28 @@ if (_QUAL_STATE     // if right state
         {
             Dev_RmWarper_update_3a(); // sets ExitName_goto
             
-                 g.exit_leave   = Exit_construct(EXIT_NAME_GAME_START); // triggers rm change
-            with(g.exit_leave)
+            if (g.room_type=="C")
             {
-                goToExitName    = other.ExitName_goto;
-                goToExitNum     = string_copy(goToExitName,  RmName_LEN-1, 2);
-                goToExitNum     = str_hex(    goToExitNum);
-                goToRoom        = string_copy(goToExitName,1,RmName_LEN);
+                // overworld transitions use exit_owrc, so enter the selected scene directly
+                f.reen = ExitName_goto;
+                g.overworld_paused = false;
+                audio_stop_sound(global.OVERWORLD.Pause_SOUND1);
+                audio_stop_sound(global.OVERWORLD.Pause_SOUND2);
+                g.gui_state = g.gui_state_NONE;
+                g.ChangeRoom_timer = g.ChangeRoom_ENTER_DURATION1;
+                var _roomName = string_copy(ExitName_goto,1,RmName_LEN);
+                room_goto_(rmA_ACTION, rm_get_wh(_roomName,0),rm_get_wh(_roomName,1));
+            }
+            else
+            {
+                g.exit_leave = Exit_construct(EXIT_NAME_GAME_START); // triggers rm change
+                with(g.exit_leave)
+                {
+                    goToExitName    = other.ExitName_goto;
+                    goToExitNum     = string_copy(goToExitName,  RmName_LEN-1, 2);
+                    goToExitNum     = str_hex(    goToExitNum);
+                    goToRoom        = string_copy(goToExitName,1,RmName_LEN);
+                }
             }
             
             show_debug_message("area_idx $"+hex_str(area_idx)+", dl_area[|area_idx] "+dl_area[|area_idx]+", rm_id $"+hex_str(rm_id)+", ExitID $"+hex_str(ExitID));
@@ -279,14 +296,14 @@ switch(state)
     if (_RQST_OPEN_APP              // SELECT held && xbox_B pressed
     //&&  g.DevTools_state 
     //&& !g.dev_rm_warper_active 
-    &&  g.room_type == "A" 
-    &&  g.gui_state == g.gui_state_PAUSE  // While in the pause menu.
+    &&  _pauseActive
     &&  can_update_frame() )
     {
         //var _AREA_NAME = g.area_name;
         //    _AREA_NAME = val(f.dm_rando[?g.rm_name+STR_Dungeon+STR_Area], _AREA_NAME);
         //
         var _SCENE_NAME = val(f.dm_rando[?g.rm_name+STR_Scene+STR_Name], g.rm_name);
+        if (g.room_type=="C") _SCENE_NAME = g.area_name+"00";
         var _AREA_NAME = string_copy(_SCENE_NAME,1,AreaID_LEN);
         var _RM_NUM = str_hex(string_copy(_SCENE_NAME,AreaID_LEN+1,2));
         area_idx = max(0,ds_list_find_index(g.dl_AREA_NAME, _AREA_NAME));
@@ -295,7 +312,11 @@ switch(state)
         //rm_id    = g.rm_num;
         _rm_name = dl_area[|area_idx] + hex_str(rm_id);
         
-        if (is_undefined(f.reen) 
+        if (g.room_type=="C")
+        {
+            ExitID = 0;
+        }
+        else if (is_undefined(f.reen)
         ||  area_is_ow(  f.reen) )
         {
             with(Exit)

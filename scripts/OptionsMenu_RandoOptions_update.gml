@@ -161,7 +161,8 @@ switch(Rando_cursor)
     
     if (_InputConfirm_pressed2)
     {
-        global.SceneRando_enabled = !global.SceneRando_enabled;
+        if (val(f.dm_rando[?"_APRoomActive"])) global.SceneRando_enabled = false;
+        else global.SceneRando_enabled = !global.SceneRando_enabled;
         save_game_pref();
         aud_play_sound(_SOUND2);
         timer = DURATION1;

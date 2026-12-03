@@ -70,7 +70,12 @@ switch(g.menu_state)
             show_debug_message("update_Dialogue(). Save START");
         }
         
-        if (g.mod_ContinueFrom &(g.mod_ContinueFrom_TWN1|g.mod_ContinueFrom_TWN2)) f.cont_run_town_num = g.town_num;
+        if (g.mod_ContinueFrom &(g.mod_ContinueFrom_TWN1|g.mod_ContinueFrom_TWN2))
+        {
+            f.cont_run_town_num = g.town_num;
+            // preserve the visited physical entry instead of the house's original town
+            if (val(f.dm_rando[?"_APRoomActive"])) f.reen_new_run = f.reen;
+        }
         
         file_save(      f.file_num, false);
         set_saved_value(f.file_num, STR_Save+STR_Town+STR_Num, f.cont_run_town_num);

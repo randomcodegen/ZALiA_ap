@@ -21,8 +21,10 @@ with(g.QUIT_APP_MENU)
         {
             if (room==rmB_Title 
             ||  room==rmB_FileSelect 
-            ||  (g.room_type=="A" && isVal(g.gui_state, g.gui_state_NONE,g.gui_state_PAUSE,g.gui_state_LEVEL_UP,g.gui_state_DIALOGUE1,g.gui_state_DIALOGUE2,g.gui_state_DIALOGUE3)) )
-            //||  (g.room_type=="C" && !g.overworld.dest_dist) 
+            ||  (g.room_type=="A" && isVal(g.gui_state, g.gui_state_NONE,g.gui_state_PAUSE,g.gui_state_LEVEL_UP,g.gui_state_DIALOGUE1,g.gui_state_DIALOGUE2,g.gui_state_DIALOGUE3))
+            ||  (g.room_type=="C" && g.gui_state==g.gui_state_NONE
+                && ds_map_exists(f.dm_rando,"_APRoomLayout")
+                && !global.OVERWORLD.dest_dist && !global.OVERWORLD.exit_owrc && !global.OVERWORLD.flute_timer) )
             {
                 var _qual = Input.GP_Other5_held && Input.GP_Other6_held && Input.GP_Magic_held; // hold RT + hold LT + hold Select
                 if(!_qual 
@@ -40,6 +42,11 @@ with(g.QUIT_APP_MENU)
                     {
                         //sdm("update_QuitAppMenu() -> case sub_state_IDLE_CLOSED -> game_end()");
                         game_end(); // Quit app
+                        return true;
+                    }
+                    else if (g.room_type=="C")
+                    {
+                        room_goto_(rmB_ContinueSave);
                         return true;
                     }
                     else

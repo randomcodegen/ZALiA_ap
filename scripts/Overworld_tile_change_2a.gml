@@ -1,4 +1,6 @@
 /// Overworld_tile_change_2a(change type)
+// procedural shallow water uses native Boots collision flags directly
+if (global.ap_overworld_enabled && global.ap_overworld_data[?"version"] == 2) exit;
 
 
 with(global.OVERWORLD)

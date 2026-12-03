@@ -1475,6 +1475,7 @@ PRIORITY_LOW = 0;   // lowest  priority
 
 rm_music_theme      = STR_Title;
 rm_music_theme_prev = rm_music_theme;
+ap_music_entry_room = "";
 
 current_theme_random_track = 0;
 

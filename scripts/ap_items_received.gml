@@ -1,5 +1,6 @@
 /// ap_items_received(index, len)
 {
+    if (global.ap_manual_disconnect) exit;
     var _index = argument0;
     var _len = argument1;
     var _i;

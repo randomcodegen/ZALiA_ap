@@ -89,7 +89,7 @@ if (can_draw_keys) draw_key_stats();
 if (can_draw_hints) draw_rando_hints();
 // AP P-Bag XP display above player.
 if (variable_global_exists("ap_pbag_popup_timer") && global.ap_pbag_popup_timer > 0
-&&  !global.ap_console_open && g.gui_state == g.gui_state_NONE && !g.cutscene
+&&  global.ap_show_markers && !global.ap_console_open && g.gui_state == g.gui_state_NONE && !g.cutscene
 &&  variable_global_exists("pc") && instance_exists(global.pc))
 {
     var _rise = (g.XP_RISE_DURATION - global.ap_pbag_popup_timer) div 2;
@@ -103,6 +103,33 @@ if (variable_global_exists("ap_pbag_popup_timer") && global.ap_pbag_popup_timer 
         draw_sprite_(g.dl_rising_xp_spr[|_digit], 0, _x, _y);
         _x += g.RisingXP_SPR_W;
     }
+}
+// Draw AP title status after restoring the paused frame so it stays current.
+if (room == rmB_Title)
+{
+    var _status = "PRESS START";
+    var _statusColour = c_white;
+    if (!global.ap_ever_connected)
+    {
+        _statusColour = make_colour_rgb(252, 188, 60);
+        if (global.ap_console_failure_shown)
+            _status = "ARCHIPELAGO OFFLINE";
+        else
+        {
+            var _dotPhase = (g.counter1 >> 4) & 3;
+            _status = "CONNECTING TO ARCHIPELAGO" + string_repeat(".", min(_dotPhase + 1, 3));
+        }
+    }
+    draw_set_font(global.dl_game_font[|global.game_font_idx]);
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_bottom);
+    draw_set_colour(_statusColour);
+    draw_text(g.rm_w_, g.rm_h - 4, _status);
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_colour(c_white);
+    if (!global.ap_console_open)
+        draw_text_(viewXL() + 4, viewYT() + viewH() - 12, "F1: AP CONSOLE");
 }
 // AP Message Log
 ap_draw_messages();

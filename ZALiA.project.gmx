@@ -12994,7 +12994,9 @@
     </backgrounds>
     <background>background\background51</background>
   </backgrounds>
-  <paths name="paths"/>
+  <paths name="paths">
+    <path>paths\path0</path>
+  </paths>
   <scripts name="scripts">
     <script>scripts\d_l0__oo__0l_b.gml</script>
     <script>scripts\scr_temp1.gml</script>
@@ -15418,6 +15420,10 @@
       <script>scripts\ap_console_add.gml</script>
       <script>scripts\ap_draw_messages.gml</script>
       <script>scripts\ap_console_step.gml</script>
+      <script>scripts\ap_console_blocks_input.gml</script>
+      <script>scripts\ap_console_edit.gml</script>
+      <script>scripts\ap_console_valid_server.gml</script>
+      <script>scripts\ap_console_command.gml</script>
       <script>scripts\ap_draw_console.gml</script>
       <script>scripts\ap_bounced.gml</script>
       <script>scripts\ap_send_deathlink.gml</script>
@@ -15425,14 +15431,33 @@
       <script>scripts\obj_ap_client_Step.gml</script>
       <script>scripts\ap_check_location.gml</script>
       <script>scripts\ap_apply_slot_data.gml</script>
+      <script>scripts\ap_room_shuffle_apply.gml</script>
+      <script>scripts\ap_overworld_decode.gml</script>
+      <script>scripts\ap_overworld_decode2.gml</script>
+      <script>scripts\ap_overworld_decode3.gml</script>
+      <script>scripts\ap_overworld_apply2.gml</script>
+      <script>scripts\ap_overworld_refresh2.gml</script>
+      <script>scripts\ap_overworld_apply.gml</script>
+      <script>scripts\ap_overworld_refresh.gml</script>
+      <script>scripts\ap_overworld_is_passage.gml</script>
+      <script>scripts\ap_room_shuffle_entry.gml</script>
+      <script>scripts\ap_room_shuffle_exit.gml</script>
+      <script>scripts\ap_room_shuffle_valid_room.gml</script>
+      <script>scripts\ap_room_shuffle_decode.gml</script>
       <script>scripts\ap_compute_location_checksum.gml</script>
       <script>scripts\ap_build_location_catalog_maps.gml</script>
       <script>scripts\ap_build_complete_map.gml</script>
+      <script>scripts\ap_prepare_location_spawns.gml</script>
       <script>scripts\ap_build_settings_string.gml</script>
       <script>scripts\ap_refresh_overworld_marks.gml</script>
+      <script>scripts\ap_rebuild_overworld_markers.gml</script>
       <script>scripts\ap_map_logic_refresh.gml</script>
+      <script>scripts\ap_map_marker_refresh.gml</script>
       <script>scripts\ap_map_logic_validate.gml</script>
+      <script>scripts\ap_map_logic_unpack.gml</script>
+      <script>scripts\ap_map_logic_read_uint.gml</script>
       <script>scripts\ap_hex_val.gml</script>
+      <script>scripts\ap_hex_at.gml</script>
       <script>scripts\ap_grant_doll.gml</script>
       <script>scripts\ap_grant_key_next.gml</script>
       <script>scripts\ap_grant_cont_piece.gml</script>

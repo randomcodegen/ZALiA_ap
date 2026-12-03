@@ -36,6 +36,24 @@
     ap_console_add(_text, _colors);
     if (!global.ap_console_open && _text != "")
     {
+        // keep visible popups. drop the oldest waiting message on overflow.
+        var _waiting = 0;
+        var _oldest = -1;
+        var _pi;
+        for (_pi = 0; _pi < ds_list_size(global.ap_message_timers); _pi++)
+        {
+            if (global.ap_message_timers[|_pi] < 0)
+            {
+                _waiting++;
+                if (_oldest < 0) _oldest = _pi;
+            }
+        }
+        if (_waiting >= 64)
+        {
+            ds_list_delete(global.ap_message_buffer, _oldest);
+            ds_list_delete(global.ap_message_colors, _oldest);
+            ds_list_delete(global.ap_message_timers, _oldest);
+        }
         ds_list_add(global.ap_message_buffer, _text);
         ds_list_add(global.ap_message_colors, _colors);
         ds_list_add(global.ap_message_timers, -1); // Start when visible

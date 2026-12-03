@@ -24,17 +24,15 @@
     {
         global.ap_server   = ini_read_string("Connection", "server",   global.ap_server);
         global.ap_slot     = ini_read_string("Connection", "slot",     global.ap_slot);
-        global.ap_password = ini_read_string("Connection", "password", global.ap_password);
-        ini_close();
     }
     else
     {
         ini_write_string("Connection", "server",   global.ap_server);
         ini_write_string("Connection", "slot",     global.ap_slot);
-        ini_write_string("Connection", "password", global.ap_password);
-        ini_close();
         show_debug_message("Created ap_config.ini at " + global.ap_config_path);
     }
+    ini_key_delete("Connection", "password"); // Passwords stay in memory, like Crash AP.
+    ini_close();
     show_debug_message("AP config — server: " + global.ap_server + ", slot: " + global.ap_slot);
 
     // Initialize global arrays for event arguments
@@ -52,9 +50,9 @@
     // Init the DLL (defined in extension)
     global.ap_trace_start = current_time;
     global.ap_trace_last = global.ap_trace_start;
-    global.ap_trace_last_poll = global.ap_trace_start;
     ap_connection_trace("DLL init begin");
-    apclient_init(1);
+    // incoming Bounced events, including DeathLink, require API version 2
+    apclient_init(2);
     ap_connection_trace("DLL init end");
 
     show_debug_message("AP Client initialised");

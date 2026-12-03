@@ -71,6 +71,32 @@ if (state==state_DROWN) // OG state 2. Drowning
     if (yt>=DrownLiquid_y+($2<<3) 
     ||  yt>=viewYB()-($3<<3) )
     {
+        // sea entrances without Raft have no foothold.
+        // Return through the actual incoming connection after one drowning, including shuffled exits
+        var _unsafeRaftEntry = !(f.items&ITM_RAFT) && g.area_name==Area_EastA
+            && ((g.rm_num==$74 && g.exit_enter.exitNum==g.EXIT_DIR_RIGHT)
+            ||  ((g.rm_num==$75 || g.rm_num==$76)
+                && (g.exit_enter.exitNum==g.EXIT_DIR_LEFT || g.exit_enter.exitNum==g.EXIT_DIR_RIGHT))
+            ||  (g.rm_num==$77 && g.exit_enter.exitNum==g.EXIT_DIR_LEFT));
+        if (_unsafeRaftEntry)
+        {
+            var _leaveNum = val(g.dm_exit_leave_history[?STR_Counter]);
+            if (_leaveNum>0)
+            {
+                var _sourceExit = val(g.dm_exit_leave_history[?hex_str(_leaveNum)+STR_Exit+STR_Name]);
+                if (is_string(_sourceExit)
+                &&  f.reen==ap_room_shuffle_exit(_sourceExit,val(f.dm_rando[?_sourceExit+STR_goto_reen],
+                    val(g.dm_rm[?_sourceExit+STR_goto_reen], REEN_DEFAULT))))
+                {
+                    g.dm_exit_leave_history[?STR_Counter] = _leaveNum-1;
+                    f.reen = _sourceExit;
+                    f.hp = max(1, f.hp);
+                    var _returnRoom = get_exit_rm_name(_sourceExit);
+                    room_goto_(rmA_ACTION, rm_get_wh(_returnRoom,0), rm_get_wh(_returnRoom,1));
+                    exit;
+                }
+            }
+        }
         if (g.dev_godmode
         || (f.items&ITM_FRY1 && f.hp) )
         {

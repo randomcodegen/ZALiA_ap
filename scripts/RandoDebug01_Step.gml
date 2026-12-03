@@ -1,4 +1,5 @@
 /// RandoDebug01_Step()
+if (ap_console_blocks_input()) exit;
 
 /*
 if(!instance_exists(FileSelect))

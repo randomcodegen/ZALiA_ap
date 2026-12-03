@@ -823,6 +823,11 @@ switch(g.cutscene_part)
             
             f.cont_run_town_num = 0;
             set_saved_value(_FILE_NUM, STR_Save+STR_Town+STR_Num, f.cont_run_town_num);
+            if (val(f.dm_rando[?"_APRoomActive"]))
+            {
+                f.reen_new_run = f.REEN_NEW_FILE;
+                set_saved_value(_FILE_NUM, "_APTownSaveEntry", f.reen_new_run);
+            }
             
             
             

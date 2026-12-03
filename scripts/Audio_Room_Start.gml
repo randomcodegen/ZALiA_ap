@@ -19,6 +19,34 @@ case rmB_FileSelect: {_RM_NAME=Area_FileS+'00'; break;}
 case rmC_Overworld_A:{_RM_NAME=Area_OvrwA+'00'; break;}
 }
 
+var _musicTownNum = g.town_num;
+var _musicTownName = g.town_name;
+var _musicDungeonNum = g.dungeon_num;
+if (_ROOM_C || room == rmB_Title || room == rmB_FileSelect) ap_music_entry_room = "";
+if (_ROOM_A && (val(f.dm_rando[?"_APRoomActive"]) || global.ap_overworld_enabled))
+{
+    var _source = val(f.dm_rando[?"_APRoomSlot"+g.rm_name],g.rm_name);
+    if (g.coming_from == g.coming_from_RM_C)
+    {
+        var _key = hex_str(global.OVERWORLD.exit_owrc)+hex_str(global.OVERWORLD.pc_dir)+STR_Exit;
+        var _entry = val(f.dm_rando[?_key],global.OVERWORLD.dm[?_key]);
+        if (is_string(_entry) && string_length(_entry) == ExitName_LEN && !area_is_ow(_entry))
+            _source = get_exit_rm_name(_entry);
+        ap_music_entry_room = _source;
+    }
+    else if (ap_music_entry_room == "" || g.coming_from == g.coming_from_FILE
+    || (g.coming_from == g.coming_from_CONT && g.rm_name == Area_WestA+"00"))
+        ap_music_entry_room = _source;
+    // scripted silence and ending tracks belong to their physical scenes
+    var _sceneMusic = g.dm_rm[?g.rm_name+STR_Music];
+    if (!isVal(_sceneMusic,0,dk_WakeZelda,dk_Credits))
+    {
+        _RM_NAME = ap_music_entry_room;
+        _musicTownNum = val(g.dm_rm[?_RM_NAME+STR_Town+STR_Num]);
+        _musicTownName = g.dm_town[?STR_Town+STR_Name+hex_str(_musicTownNum)];
+        _musicDungeonNum = val(g.dm_rm[?_RM_NAME+STR_Dungeon+STR_Num]);
+    }
+}
 
 var _AREA_NAME = global.OVERWORLD.dg_AreaNames[#(global.OVERWORLD.pcrc>>0)&$FF,(global.OVERWORLD.pcrc>>8)&$FF];
 
@@ -49,7 +77,7 @@ if (room==rmB_ContinueSave)
 else if(!_ROOM_B)
 {
     if (_ROOM_A 
-    &&  g.town_name==STR_Bulblin 
+    &&  _musicTownName==STR_Bulblin 
     //&& !(f.items&ITM_MASK) )
     && !global.pc.Disguise_enabled ) // set in g.Room_Start()
     {
@@ -81,15 +109,15 @@ else if(!_ROOM_B)
         
         
         if (_c1 
-        &&  (g.town_num || g.dungeon_num) )
+        &&  (_musicTownNum || _musicDungeonNum) )
         {
-            if (g.town_num)
+            if (_musicTownNum)
             {
-                rm_music_theme = g.town_name;
+                rm_music_theme = _musicTownName;
             }
-            else if (g.dungeon_num)
+            else if (_musicDungeonNum)
             {
-                rm_music_theme = STR_Dungeon+hex_str(g.dungeon_num);
+                rm_music_theme = STR_Dungeon+hex_str(_musicDungeonNum);
             }
         }
         else
@@ -143,17 +171,17 @@ if (g.coming_from==g.coming_from_FILE
 var _use_town_halloween_music = false;
 if (_ROOM_A 
 &&  global.Halloween1_enabled 
-&& !is_undefined(g.town_name) 
-&&  ds_list_find_index(_dl_halloween_music_towns,g.town_name)!=-1 )
+&& !is_undefined(_musicTownName) 
+&&  ds_list_find_index(_dl_halloween_music_towns,_musicTownName)!=-1 )
 {
     if (rm_music_theme==STR_House+"01" 
     ||  ds_list_find_index(_dl_halloween_music_towns,rm_music_theme)!=-1 )
     {
-        if (val(g.dm_rm[?g.rm_name+STR_Town+STR_Outside]) 
-        ||  val(g.dm_rm[?g.rm_name+STR_Town+STR_House]) )
+        if (val(g.dm_rm[?_RM_NAME+STR_Town+STR_Outside]) 
+        ||  val(g.dm_rm[?_RM_NAME+STR_Town+STR_House]) )
         {
             _use_town_halloween_music = true;
-            rm_music_theme = g.town_name;
+            rm_music_theme = _musicTownName;
             //rm_music_theme = STR_Old_Kasuto;
         }
     }
@@ -190,7 +218,7 @@ else
 
 if (_use_town_halloween_music)
 {
-    mus_rm_body = val(dm[?STR_Halloween+STR_Music+g.town_name], mus_rm_body);
+    mus_rm_body = val(dm[?STR_Halloween+STR_Music+_musicTownName], mus_rm_body);
 }
 //mus_Wyng1_MazeIsland_Body, mus_IsabelleChiming_OldKasuto, mus_Z1_Dungeon_Triangle_1a, mus_Castlevania2_BloodyTears_Body, mus_Castlevania2_Town_Body, 
 //mus_Wyng1_MazeIsland_Body, mus_IsabelleChiming_OldKasuto, mus_SteelCrescent3_OldKasuto, mus_Z1_Dungeon_Triangle_1a, mus_Castlevania2_BloodyTears_Body, mus_Castlevania2_Town_Body, mus_Castlevania2_Night_Body
@@ -329,7 +357,7 @@ var _ROOM_B1 = _ROOM_B && (room==rmB_Title || room==rmB_FileSelect || room==rmB_
 
 if (_ROOM_B1 
 ||  _ROOM_C 
-|| (_ROOM_A && !g.town_num) )
+|| (_ROOM_A && !_musicTownNum) )
 {
     dm[?STR_Rauru     +dk_Intro_CanPlay] = true;
     dm[?STR_Ruto      +dk_Intro_CanPlay] = true;
@@ -344,7 +372,7 @@ if (_ROOM_B1
 
 if (_ROOM_B1 
 ||  _ROOM_C 
-|| (_ROOM_A && !g.dungeon_num) )
+|| (_ROOM_A && !_musicDungeonNum) )
 {
     dm[?STR_Dungeon+"01"+dk_Intro_CanPlay] = true;
     dm[?STR_Dungeon+"02"+dk_Intro_CanPlay] = true;

@@ -12,6 +12,7 @@ var _SAVE_NAME = f.dl_save_names[|_FILE_NUM-1];
 
 
 var _AP_MODE = global.AP_connected;
+if (_AP_MODE) ap_connection_trace("save registration begin");
 var _dm_save_file_settings_ENCODED;
 
 if (_AP_MODE)
@@ -147,13 +148,6 @@ if (_AP_MODE)
     _dm_save_file[?"_AP_Seed"] = global.ap_seed;
 }
 
-// Embed AP location map in save file for
-if (variable_global_exists("AP_location_map") && ds_map_size(global.AP_location_map) > 0)
-{
-    _dm_save_file[?"_AP_Location_Map"] = json_encode(global.AP_location_map);
-}
-
-
 if (_RANDO_ON)
 {
     _dm_save_file[?dk_CanUseStartWithSelections] = true;
@@ -272,6 +266,11 @@ with(instance_create(0,0,Rando))
 // Save AP location map to file so it
 if (variable_global_exists("AP_location_map") && ds_map_size(global.AP_location_map) > 0)
 {
+    // generation just rebuilt the map, embed that map rather than the prior profile's
+    _dm_save_file[?"_AP_Location_Map"] = json_encode(global.AP_location_map);
+    var _saveFile = file_text_open_write(working_directory+_FILE_NAME);
+    file_text_write_string(_saveFile,json_encode(_dm_save_file));
+    file_text_close(_saveFile);
     var _file = file_text_open_write(working_directory + f.dl_FILE_NAME_PREFIX[|_FILE_NUM-1] + "_AP_Map.txt");
     file_text_write_string(_file, json_encode(global.AP_location_map));
     file_text_close(_file);
@@ -301,6 +300,7 @@ if (file_exists(_FILE_NAME))
 
 
 FileSelect_refresh_save_file_rando_info(_FILE_NUM);
+if (_AP_MODE) ap_connection_trace("save registration end");
 
 
 ds_map_destroy(_dm_save_file); _dm_save_file=undefined;

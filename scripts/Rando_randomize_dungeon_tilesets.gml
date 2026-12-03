@@ -243,9 +243,12 @@ if (global.WallStyle01Tiles_MAIN
         }
         
         _wall_styles_datakey1 = dk_WallStyle+"01";
+        if (DEBUG)
+        {
         show_debug_message("");
         show_debug_message(_wall_styles_datakey1+" Dungeon = "+_area);
         show_debug_message("");
+        }
         
         
         
@@ -507,9 +510,12 @@ if (global.WallStyle01Tiles_MAIN
         }
         
         _wall_styles_datakey1 = dk_WallStyle+"02";
+        if (DEBUG)
+        {
         show_debug_message("");
         show_debug_message(_wall_styles_datakey1+" Dungeon = "+_area);
         show_debug_message("");
+        }
         
         
         for(_i=0; _i<$100; _i++) // Each possible file of area

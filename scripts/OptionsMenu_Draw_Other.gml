@@ -168,6 +168,7 @@ for(_i=0; _i<_COUNT0; _i++)
         // --------------------------------------------------------------------
         case Other_ANARKHYA_OW:{
         _text = val(dm_options[?_dk+hex_str(g.anarkhyaOverworld_enabled)+STR_Text],_STR_UNDEFINED);
+        if (global.ap_overworld_enabled) _text = "CLASSIC (RANDOM OVERWORLD)";
              if (_i==Other_cursor)            _pi = PI_MENU1;
         else if(!g.anarkhyaOverworld_enabled) _pi = PI_DARK1;
         else                                  _pi = PI_MENU2;

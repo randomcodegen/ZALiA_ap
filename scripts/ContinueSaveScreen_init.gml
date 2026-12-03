@@ -78,6 +78,14 @@ Options_dg[#_i,0] = "SAVE & QUIT";
 _i = ds_grid_width( Options_dg)-1;
 Option_QUIT = _i;
 Options_dg[#_i,0] = "QUIT ONLY";
+Option_HOME = -1;
+g.ap_return_to_zelda = false;
+if (ds_map_exists(f.dm_rando,"_APRoomLayout"))
+{
+    ds_grid_resize(Options_dg, ds_grid_width(Options_dg)+1, ds_grid_height(Options_dg));
+    Option_HOME = ds_grid_width(Options_dg)-1;
+    Options_dg[#Option_HOME,0] = "RETURN TO ZELDA";
+}
 //                                              //
 //                                              //
 

@@ -1,6 +1,6 @@
 /// FileSelect_Step()
 
-if (variable_global_exists("ap_console_open") && global.ap_console_open) exit;
+if (ap_console_blocks_input()) exit;
 
 
 if (room_is_type("B")) FileSelect_udp2();
@@ -236,6 +236,7 @@ if (save_num_selected
     
     
     //file_load_pref(save_num_selected);
+    if (global.AP_connected) ap_connection_trace("save launch next-life screen");
     room_goto_(rmB_NextLife);
     exit; // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 }

@@ -29,7 +29,8 @@ with(global.pc)
     spawn_yt = clamp(spawn_yt, cam_yt_min()-$18,cam_yb_max()-$18);
     
     // set spawn_xl based off last x of prev room
-    if (g.exit_enter.exit_type&g.EXIT_BIT_VERT1)
+    if (g.exit_enter.exit_type&g.EXIT_BIT_VERT1
+    && !val(f.dm_rando[?"_APRoomChaos"]))
     {
         spawn_xl = (g.leave_rm_x>>4)<<4;
         spawn_xl = clamp(spawn_xl, g.exit_enter.xl, g.exit_enter.xr-min(ww,PC_W));

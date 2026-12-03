@@ -1,4 +1,4 @@
-/// draw_text_(XL, YT, text str, *text spr, *palette idx, *color)
+/// draw_text_(XL, YT, text str, *text spr, *palette idx, *color, *alpha)
 
                                   _i=0;
 var _XL   =              argument[_i++];
@@ -23,6 +23,8 @@ if (argument_count>_i)
     _TEXT_COLOR = argument[_i++];
     _TEXT_PI = -1;
 }
+var _TEXT_ALPHA = 1;
+if (argument_count>_i) _TEXT_ALPHA = argument[_i++];
 
 
 var _i,_j, _sub_image;
@@ -64,8 +66,8 @@ for(_i=1; _i<=_LEN; _i++)
         _y = _YT + _y_off;
         if(!_yscale) _y += _char_h;
         
-        if (_TEXT_COLOR>=0) draw_sprite_(_text_sprite,_sub_image, _x,_y, -1, _xscale,_yscale, _TEXT_COLOR);
-        else                draw_sprite_(_text_sprite,_sub_image, _x,_y, -1, _xscale,_yscale);
+        if (_TEXT_COLOR>=0) draw_sprite_(_text_sprite,_sub_image, _x,_y, -1, _xscale,_yscale, _TEXT_COLOR, _TEXT_ALPHA);
+        else                draw_sprite_(_text_sprite,_sub_image, _x,_y, -1, _xscale,_yscale, c_white, _TEXT_ALPHA);
     }
     
         _x_off += _char_w;

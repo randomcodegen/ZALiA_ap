@@ -45,10 +45,25 @@
     // Message buffer for in-game AP message display
     global.ap_message_buffer = ds_list_create();
     global.ap_message_colors = ds_list_create();
-    global.ap_message_timers = ds_list_create(); // per-message countdown (frames)
+    global.ap_message_timers = ds_list_create(); // per-message countdown (milliseconds)
 
     // F1 Archipelago console
     global.ap_console_open = false;
+    global.ap_console_capture_input = false;
+    global.ap_console_close_on_connect = false;
+    global.ap_console_input = "";
+    global.ap_console_cursor = 0;
+    global.ap_console_anchor = 0;
+    global.ap_console_repeat_key = -1;
+    global.ap_console_repeat_at = 0;
+    global.ap_console_server = global.ap_server;
+    global.ap_console_slot = global.ap_slot;
+    global.ap_manual_disconnect = false;
+    ini_open(global.ap_config_path);
+    global.ap_show_markers = ini_read_real("Display", "markers", 1) != 0;
+    ini_key_delete("Display", "out_of_logic");
+    ini_key_delete("Display", "item_markers");
+    ini_close();
     global.ap_console_suggestion = "";
     global.ap_console_log = ds_list_create();
     global.ap_console_colors = ds_list_create();
@@ -64,8 +79,11 @@
     global.ap_console_match_index = -1;
     ds_list_add(global.ap_console_commands,
         "!HELP", "!STATUS", "!PLAYERS", "!MISSING", "!CHECKED",
-        "!REMAINING", "!HINT", "!HINT_LOCATION",
-        "/HOST", "/SLOT", "/PASSWORD", "/CONNECT");
+        "!REMAINING", "!HINT", "!HINT_LOCATION", "!LICENSE", "!OPTIONS",
+        "!ADMIN", "!GETITEM", "!RELEASE", "!COLLECT", "!COUNTDOWN", "!ALIAS",
+        "/HELP", "/HOST", "/SERVER", "/PORT", "/SLOT", "/PASSWORD",
+        "/CONNECT", "/DISCONNECT", "/STATUS", "/QUIT", "/CLEAR",
+        "/MARKERS");
 
     // Items received high-water mark (prevents double-grant)
     global.ap_items_received_index = -1;
@@ -73,11 +91,14 @@
     // Track checked locations for re-send on reconnect
     global.ap_checked_ids = ds_list_create();
     global.ap_checked_reconcile_timer = 0;
+    global.ap_overworld_marks_dirty = false;
 
     global.ap_map_logic = -1;
     global.ap_map_logic_dirty = true;
     global.ap_map_logic_ready = false;
     global.ap_in_logic_ids = ds_map_create();
+    global.ap_marker_in_logic = ds_map_create();
+    global.ap_marker_logic_ready = false;
     global.ap_logic_received = ds_map_create();
     global.ap_logic_item_counts = ds_map_create();
     global.ap_logic_inventory_ready = false;
@@ -93,6 +114,21 @@
     global.ap_scouted_item_names = ds_map_create();
     global.ap_scouted_sprites = ds_map_create();
     global.ap_scouted_item_types = ds_map_create();
+
+    global.ap_room_shuffle_layout = ds_map_create();
+    global.ap_room_shuffle_disabled = ds_map_create();
+    global.ap_room_shuffle_exits = ds_map_create();
+    global.ap_room_shuffle_exits_json = "{}";
+    global.ap_room_shuffle_ready = false;
+    global.ap_room_shuffle_enabled = false;
+    global.ap_disable_town_tunnels = false;
+    global.ap_room_shuffle_connections = 0;
+    global.ap_room_shuffle_json = "{}";
+    global.ap_room_logic_checksum = "";
+    global.ap_overworld_data = ds_map_create();
+    global.ap_overworld_ready = false;
+    global.ap_overworld_enabled = false;
+    global.ap_overworld_json = "{}";
 
     // DeathLink support
     global.ap_deathlink_enabled = false;

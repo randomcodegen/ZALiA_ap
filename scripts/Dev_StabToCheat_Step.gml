@@ -1,4 +1,5 @@
 /// Dev_StabToCheat_Step()
+if (ap_console_blocks_input()) exit;
 
 
 

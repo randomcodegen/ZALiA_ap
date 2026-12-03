@@ -221,7 +221,7 @@ switch(Other_cursor)
     
     // -------------------------------------------------
     case Other_ANARKHYA_OW:{
-    if (timer) break;
+    if (timer || global.ap_overworld_enabled) break;
     
     if (_InputConfirm_pressed2 
     &&  g.room_type=="A" )
