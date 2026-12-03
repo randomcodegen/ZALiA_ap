@@ -16,8 +16,6 @@ if (_enabled)
     else
     {
     var _nativeBase = json_decode(global.OVERWORLD.ap_overworld_base_json);
-    var _nativeArea = ds_grid_create(256,256);
-    ds_grid_read(_nativeArea,global.OVERWORLD.ap_overworld_base_area);
     _valid = _data[?"version"] == 1 && is_string(_hash) && string_length(_hash) == 64
         && is_real(_tiles) && ds_exists(_tiles, ds_type_map)
         && is_real(_entries) && ds_exists(_entries, ds_type_map);
@@ -46,10 +44,8 @@ if (_enabled)
             if (_kind && (!ds_map_exists(_entries,_value)
             || is_undefined(_nativeBase[?_key+STR_RmName])
             || is_undefined(_nativeBase[?_value+STR_RmName])
-            || _nativeBase[?_key+STR_AccessRm] != _nativeBase[?_value+STR_AccessRm]
-            || _nativeArea[#str_hex(_key)&$FF,(str_hex(_key)>>8)&$FF]
-                != _nativeArea[#str_hex(_value)&$FF,(str_hex(_value)>>8)&$FF]))
-                _valid = false;
+            || _nativeBase[?_key+STR_AccessRm] != _nativeBase[?_value+STR_AccessRm]))
+                _valid = false; // the generator checks areas, entrance shuffle moves caves between them
             _key = ds_map_find_next(_map,_key);
         }
     }
@@ -67,7 +63,6 @@ if (_enabled)
         ds_map_destroy(_seen);
     }
     ds_map_destroy(_nativeBase);
-    ds_grid_destroy(_nativeArea);
     }
 }
 if (!_valid) { ds_map_destroy(_data); return false; }
