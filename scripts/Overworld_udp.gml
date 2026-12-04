@@ -424,15 +424,59 @@ if (_C1  // _C1:  g.room_type=="C" && !exit_grid_xy
         var _owrc_best       = ds_map_create(); // owrc_hex -> chosen location index _i
         var _owrc_best_score = ds_map_create(); // owrc_hex -> that location's priority score
 
-        for(_i=1; _i<=_count; _i++)
+        // Group markers by tile once, so off-screen tiles cost one check per frame
+        if (MarkerCache_dirty || MarkerCache_count != _count)
         {
+            ds_list_clear(MarkerCache_dl);
+            for(_i=1; _i<=_count; _i++)
+            {
+                _owrc = val(dm_rando_locations[?STR_Location+hex_str(_i)+STR_OWRC], -1);
+                if (_owrc!=-1) ds_list_add(MarkerCache_dl, _owrc*$20000 + _i);
+            }
+            ds_list_sort(MarkerCache_dl, true);
+            MarkerCache_count = _count;
+            MarkerCache_dirty = false;
+        }
+        ds_list_clear(MarkerDraw_dl);
+        var _cache_len  = ds_list_size(MarkerCache_dl);
+        var _cache_tile = -1;
+        var _cache_vis  = false;
+        // same for every marker this frame
+        var _pc_x0      = ow_pc_xy(0);
+        var _pc_y0      = ow_pc_xy(1);
+        var _ap_checked = global.AP_connected && variable_global_exists("ap_checked_ids");
+        var _live_boss_on = false;
+        if (_ap_checked && variable_global_exists("ap_slot_data")
+        && !is_undefined(global.ap_slot_data))
+        {
+            var _live_boss_opt = ds_map_find_value(global.ap_slot_data,
+                "boss_item_locations");
+            _live_boss_on = !is_undefined(_live_boss_opt)
+                && real(_live_boss_opt);
+        }
+
+        for(var _cache_k=0; _cache_k<_cache_len; _cache_k++)
+        {
+            _i    = MarkerCache_dl[|_cache_k];
+            _owrc = _i div $20000;
+            _i   -= _owrc*$20000;
+            if (_owrc != _cache_tile)
+            {
+                _cache_tile = _owrc;
+                _x = _pc_x0 + (byte(_owrc>>0)<<SHIFT) - pc_ow_x + draw_move_offset_x + 8;
+                _y = _pc_y0 + (byte(_owrc>>8)<<SHIFT) - pc_ow_y + draw_move_offset_y + 8;
+                _cache_vis = rectInView((_x>>SHIFT)<<SHIFT,(_y>>SHIFT)<<SHIFT, T_SIZE,T_SIZE);
+            }
+            if (!_cache_vis) continue;
+
             _datakey1 = STR_Location+hex_str(_i);
+            ds_list_add(MarkerDraw_dl, _datakey1);
             _owrc = val(dm_rando_locations[?_datakey1+STR_OWRC], -1);
             if (_owrc!=-1)
             {
                 // AP mode: use live checked list from srv
                 var _live_acquired = val(dm_rando_locations[?_datakey1+STR_Acquired]);
-                if (global.AP_connected && variable_global_exists("ap_checked_ids"))
+                if (_ap_checked)
                 {
                     var _ap_id4 = val(dm_rando_locations[?_datakey1+"_AP_ID"], 387642575169 + (_i - 1));
                     _live_acquired = sign(ds_list_find_index(global.ap_checked_ids, _ap_id4) != -1);
@@ -455,13 +499,13 @@ if (_C1  // _C1:  g.room_type=="C" && !exit_grid_xy
                     }
                     if(!is_undefined(_item_id))
                     {
-                        _x  = ow_pc_xy(0);
+                        _x  = _pc_x0;
                         _x += (byte(_owrc>>0)<<SHIFT) - pc_ow_x;
                         _x += draw_move_offset_x;
                         _x += 8;
                         dm_rando_locations[?_datakey1+"_X"] = _x;
                         
-                        _y  = ow_pc_xy(1);
+                        _y  = _pc_y0;
                         _y += (byte(_owrc>>8)<<SHIFT) - pc_ow_y;
                         _y += draw_move_offset_y;
                         _y += 8;
@@ -500,11 +544,12 @@ if (_C1  // _C1:  g.room_type=="C" && !exit_grid_xy
                             else
                             {
                                 dm_rando_locations[?_datakey1+dk_can_draw] = false;
+                                continue; // never drawn, skip its sprite and text
                             }
                             _count1 = val(dm_rando_locations[?_owrc_+STR_Item+STR_Count]);
                             var _logic_count = 0;
                             // AP mode: compute live acquired count from
-                            if (global.AP_connected && variable_global_exists("ap_checked_ids"))
+                            if (_ap_checked)
                             {
                                 _count2 = 0;
                                 if (!is_undefined(dm_rando_locations[?"_MarkerCount"]))
@@ -529,15 +574,6 @@ if (_C1  // _C1:  g.room_type=="C" && !exit_grid_xy
                                 // outside the native f.dm_rando location loop.
                                 // Include checked boss entries attached to this
                                 // same shuffled palace OWRC.
-                                var _live_boss_on = false;
-                                if (variable_global_exists("ap_slot_data")
-                                && !is_undefined(global.ap_slot_data))
-                                {
-                                    var _live_boss_opt = ds_map_find_value(global.ap_slot_data,
-                                        "boss_item_locations");
-                                    _live_boss_on = !is_undefined(_live_boss_opt)
-                                        && real(_live_boss_opt);
-                                }
                                 if (is_undefined(dm_rando_locations[?"_MarkerCount"]) && _live_boss_on
                                 && variable_global_exists("ap_boss_item_location_ids")
                                 && !is_undefined(global.ap_boss_item_location_ids))

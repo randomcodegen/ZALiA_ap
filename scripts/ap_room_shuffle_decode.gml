@@ -2,7 +2,7 @@
 global.ap_room_shuffle_ready = false;
 global.ap_room_shuffle_enabled = false;
 var _dm = argument0;
-var _scope = val(_dm[?"room_shuffle_scope"]);
+var _scope = val(_dm[?"room_shuffle_type"]);
 var _percent = val(_dm[?"room_shuffle_percent"], 100);
 var _bossActive = val(_dm[?"room_boss_shuffle_active"]);
 var _connections = val(_dm[?"room_shuffle_connections"]);
@@ -17,7 +17,7 @@ if (_version == 0 && _scope == 0)
     _disabledJson = "{}";
     _exitsJson = "{}";
 }
-else if (!isVal(_version,1,2) || !is_string(_json) || !is_string(_disabledJson) || !is_string(_exitsJson)
+else if (_version != 2 || !is_string(_json) || !is_string(_disabledJson) || !is_string(_exitsJson)
 || !is_string(_checksum))
 {
     global.AP_last_error = "Room shuffle slot data is missing or uses an unsupported version.";
@@ -25,7 +25,7 @@ else if (!isVal(_version,1,2) || !is_string(_json) || !is_string(_disabledJson) 
     return false;
 }
 if (_scope < 0 || _scope > 3 || _scope != floor(_scope)
-|| !isVal(_connections,0,1) || (_connections && _version < 2)
+|| !isVal(_connections,0,1)
 || _percent < 0 || _percent > 100 || _percent != floor(_percent)
 || ((_scope > 0 && _percent > 0 || _bossActive) && string_length(_checksum) != 64))
 {

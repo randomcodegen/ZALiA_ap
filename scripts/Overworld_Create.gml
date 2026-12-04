@@ -684,6 +684,10 @@ pcrc      = dm[?MK_OWRC_NPAL1];
 // 4: owrc
 // 5: -
 dm_rando_locations = ds_map_create();
+MarkerCache_dl    = ds_list_create(); // owrc*$20000+loc index, sorted so markers group by tile
+MarkerCache_dirty = true;             // set wherever marker OWRCs change
+MarkerCache_count = -1;
+MarkerDraw_dl     = ds_list_create(); // datakeys of markers on screen this frame
 dm_Rando_TSRC = ds_map_create();
 //dm_rando_biome = ds_map_create();
 RandoTSRC_active = false;

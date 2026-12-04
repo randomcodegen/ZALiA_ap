@@ -106,6 +106,14 @@ if (_exists) _exists =       ds_exists(      dm_rando_locations,ds_type_map);
 if (_exists)                 ds_map_destroy( dm_rando_locations);
 if (_exists)                                 dm_rando_locations=undefined;
 
+    _exists = variable_instance_exists(id,  "MarkerCache_dl");
+if (_exists) _exists =       ds_exists(      MarkerCache_dl,ds_type_list);
+if (_exists)                 ds_list_destroy(MarkerCache_dl);
+
+    _exists = variable_instance_exists(id,  "MarkerDraw_dl");
+if (_exists) _exists =       ds_exists(      MarkerDraw_dl,ds_type_list);
+if (_exists)                 ds_list_destroy(MarkerDraw_dl);
+
     _exists = variable_instance_exists(id,  "dm_Rando_TSRC");
 if (_exists) _exists =      !is_undefined(   dm_Rando_TSRC);
 if (_exists) _exists =       ds_exists(      dm_Rando_TSRC,ds_type_map);

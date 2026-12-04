@@ -136,6 +136,7 @@ with (global.OVERWORLD)
     ds_map_destroy(_owrc_acquired);
     ds_map_destroy(_owrc_logic);
     global.ap_overworld_marks_dirty = false;
+    MarkerCache_dirty = true;
 
     show_debug_message("AP: Refreshed overworld marks for " + string(_count) + " locations");
 }

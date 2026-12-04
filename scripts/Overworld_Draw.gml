@@ -316,10 +316,11 @@ if (ItemAcquiredIndicator_can_draw && (!global.AP_connected || global.ap_show_ma
 {
     ItemAcquiredIndicator_can_draw = false;
     
-    _count1 = val(dm_rando_locations[?"_MarkerCount"], val(f.dm_rando[?STR_Total+STR_Location+STR_Count]));
-    for(_i=1; _i<=_count1; _i++)
+    // Overworld_udp lists the on-screen markers
+    _count1 = ds_list_size(MarkerDraw_dl);
+    for(_j=0; _j<_count1; _j++)
     {
-        _datakey1 = STR_Location+hex_str(_i);
+        _datakey1 = MarkerDraw_dl[|_j];
         if (val(dm_rando_locations[?_datakey1+dk_can_draw]))
         {
                 dm_rando_locations[?_datakey1+dk_can_draw] = false;
