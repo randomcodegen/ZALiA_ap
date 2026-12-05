@@ -310,6 +310,9 @@ if (_C1  // _C1:  g.room_type=="C" && !exit_grid_xy
 
 
 
+if (NPalaceMark_can_draw) draw_text_(NPalaceMark_x,NPalaceMark_y, "N", ItemAcquiredIndicator_FONT);
+
+
 // Draw check mark over tile if the item has been acquired
 // -------------------------------------------------------------------
 if (ItemAcquiredIndicator_can_draw && (!global.AP_connected || global.ap_show_markers))

@@ -407,6 +407,18 @@ if (_C1  // _C1:  g.room_type=="C" && !exit_grid_xy
 
 
 
+// "N" in the bottom right of the North Palace tile
+NPalaceMark_can_draw = false;
+if (_C1
+&&  NPalaceMark_owrc!=-1 )
+{
+    NPalaceMark_x = ow_pc_xy(0) + (byte(NPalaceMark_owrc>>0)<<SHIFT) - pc_ow_x + draw_move_offset_x;
+    NPalaceMark_y = ow_pc_xy(1) + (byte(NPalaceMark_owrc>>8)<<SHIFT) - pc_ow_y + draw_move_offset_y;
+    NPalaceMark_can_draw = rectInView(NPalaceMark_x,NPalaceMark_y, T_SIZE,T_SIZE);
+    NPalaceMark_x += T_SIZE - ItemAcquiredIndicator_FONT_W;
+    NPalaceMark_y += T_SIZE - ItemAcquiredIndicator_FONT_H;
+}
+
 ItemAcquiredIndicator_can_draw = false;
 
 if (_C1  // _C1:  g.room_type=="C" && !exit_grid_xy

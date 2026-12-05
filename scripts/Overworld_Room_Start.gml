@@ -482,6 +482,31 @@ if (val(global.dm_save_file_settings[?STR_Randomize+STR_Item+STR_Locations]))
 
 ap_rebuild_overworld_markers();
 MarkerCache_dirty = true;
+
+// find the North Palace tile, it moves with overworld shuffles
+NPalaceMark_owrc = -1;
+var _npKey = ds_map_find_first(dm);
+while (!is_undefined(_npKey))
+{
+    if (string_length(_npKey)==4+string_length(STR_RmName)
+    &&  string_copy(_npKey,5,string_length(STR_RmName))==STR_RmName
+    &&  is_string(dm[?_npKey])
+    &&  dm[?_npKey]==RM_NAME_NPALACE )
+    {
+        NPalaceMark_owrc = str_hex(string_copy(_npKey,1,4));
+        break;
+    }
+    _npKey = ds_map_find_next(dm,_npKey);
+}
+// only mark it when leaving North Palace lands somewhere else (vanilla lands 6 tiles away)
+if (NPalaceMark_owrc!=-1)
+{
+    var _npExit = Area_WestA+"0310"; // North Palace area's overworld exit, same lookup as update_change_room_1a
+    var _npLand = val(g.dm_rm[?_npExit+STR_OWRC], val(dm[?MK_OWRC_NPAL1],OWRC_DFL));
+        _npLand = val(f.dm_rando[?_npExit+STR_OWRC], _npLand);
+    if (max(abs(byte(_npLand>>0)-byte(NPalaceMark_owrc>>0)), abs(byte(_npLand>>8)-byte(NPalaceMark_owrc>>8))) <= 8)
+    {   NPalaceMark_owrc = -1;  }
+}
 var _all_conditions_met = true;
 
 for(_i=1; _i<=6; _i++)
