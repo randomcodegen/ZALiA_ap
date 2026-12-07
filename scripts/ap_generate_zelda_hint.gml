@@ -34,7 +34,10 @@
     switch (_zelda_mode)
     {
         case 1: _target_item = STR_FLUTE; break;
-        case 2: _target_item = STR_ALLKEY; break;
+        case 2:
+            if (val(global.ap_slot_data[?"remove_magical_key"])) exit;
+            _target_item = STR_ALLKEY;
+            break;
         case 3: _target_item = STR_JUMP; break;
         default: exit;
     }

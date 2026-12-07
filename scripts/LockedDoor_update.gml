@@ -81,7 +81,9 @@ switch(ver)
     case 1:{ // Need key -----------------------
     var _qual = false;
     
-    if (f.items&ITM_SKEY)
+    // the first six palaces have their own small keys
+    if ((f.items&ITM_SKEY) || ((g.dungeon_num < 1 || g.dungeon_num > 6)
+    && val(global.dm_save_file_settings[?"_APRemoveMagicalKey"])))
     {
         _qual = true;
     }

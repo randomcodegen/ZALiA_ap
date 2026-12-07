@@ -32,6 +32,8 @@
     _v = ds_map_find_value(_dm, "randomize_key_locations");
     if (!is_undefined(_v)) _out[?STR_Randomize+STR_Key+STR_Locations] = _v;
 
+    if (val(_dm[?"remove_magical_key"])) _out[?"_APRemoveMagicalKey"] = 1;
+
     _v = ds_map_find_value(_dm, "randomize_spell_locations");
     if (!is_undefined(_v)) _out[?STR_Randomize+STR_Spell+STR_Locations] = _v;
 
