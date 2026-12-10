@@ -223,7 +223,14 @@ if (_will_refresh_terrain_data)
             _grid_row = tsrc_grid_row_base + _row;
             _owrc = (_grid_row<<8) | _grid_clm;
             
-            _tile_data = global.OVERWORLD.dg_tsrc[#_grid_clm,_grid_row];
+            // the map window can reach past the overworld edge, draw that as sea
+            if (_grid_clm>=0 && _grid_row>=0
+            &&  _grid_clm<ds_grid_width( global.OVERWORLD.dg_tsrc)
+            &&  _grid_row<ds_grid_height(global.OVERWORLD.dg_tsrc) )
+            {
+                _tile_data = global.OVERWORLD.dg_tsrc[#_grid_clm,_grid_row];
+            }
+            else _tile_data = global.OVERWORLD.TSRC_WATER01;
             _tsrc1 = _tile_data&$FF;
             
             _tsrc2 = -1;
